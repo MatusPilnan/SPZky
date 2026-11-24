@@ -38,6 +38,7 @@ export const en = {
 	'country.filterMissing': 'Missing',
 	'country.noneFound': 'Nothing found yet.',
 	'country.allFound': 'All found! 🎉',
+	'country.example': 'Example: the highlighted part is the region code',
 	'country.history': 'History',
 
 	'about.cz-vintage.title': 'About these plates',
@@ -374,6 +375,7 @@ export const sk: Messages = {
 	'country.filterMissing': 'Chýbajúce',
 	'country.noneFound': 'Zatiaľ nič nenájdené.',
 	'country.allFound': 'Všetko nájdené! 🎉',
+	'country.example': 'Príklad: zvýraznená časť je kód regiónu',
 	'country.history': 'História',
 
 	'about.cz-vintage.title': 'O týchto ŠPZ',

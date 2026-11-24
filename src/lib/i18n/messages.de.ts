@@ -35,6 +35,7 @@ export const de: Messages = {
 	'country.filterMissing': 'Fehlend',
 	'country.noneFound': 'Noch nichts gefunden.',
 	'country.allFound': 'Alle gefunden! 🎉',
+	'country.example': 'Beispiel: Der markierte Teil ist der Regionscode',
 	'country.history': 'Verlauf',
 
 	'about.cz-vintage.title': 'Über diese Kennzeichen',

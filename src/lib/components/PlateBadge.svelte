@@ -12,9 +12,11 @@
 		plain?: boolean;
 		/** Old black plate: white characters on black (implies no band). */
 		dark?: boolean;
+		/** Characters [start, end) to highlight, e.g. the region code of an example plate. */
+		mark?: [number, number];
 	}
 
-	let { text, country, muted = false, ev = false, plain = false, dark = false }: Props = $props();
+	let { text, country, muted = false, ev = false, plain = false, dark = false, mark }: Props = $props();
 
 	/** Characters that fit the fixed plate width at full size; longer text is scaled down. */
 	const FIT_CHARS = 9;
@@ -36,7 +38,9 @@
 			<span class="cc">{country}</span>
 		</span>
 	{/if}
-	<span class="text"><span class="chars" style:font-size={scale < 1 ? `${scale}em` : undefined}>{text}</span></span>
+	<span class="text"><span class="chars" style:font-size={scale < 1 ? `${scale}em` : undefined}
+			>{#if mark}{text.slice(0, mark[0])}<mark>{text.slice(mark[0], mark[1])}</mark>{text.slice(mark[1])}{:else}{text}{/if}</span
+		></span>
 </span>
 
 <style>
@@ -93,6 +97,17 @@
 	}
 	.chars {
 		line-height: 1;
+	}
+	/* Highlighter-pen look; the plate is always white (or black), so fixed colours. */
+	mark {
+		margin: 0 -0.06em;
+		padding: 0 0.06em;
+		border-radius: 0.15em;
+		background: rgb(255 196 0 / 0.55);
+		color: inherit;
+	}
+	.dark mark {
+		background: rgb(255 196 0 / 0.4);
 	}
 	.ev .text {
 		color: #0f8a3c; /* plate background is always white */

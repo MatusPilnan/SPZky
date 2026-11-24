@@ -1,7 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { collections } from '../collections';
+import { collections, examplePlate } from '../collections';
+import { detectPlate } from '../plates/detect';
 import { czNumericToLetter } from './cz';
 import { en, sk } from '../i18n/messages';
+
+describe('example plates', () => {
+	// The example on each collection's page must be a plate the app itself reads as that
+	// collection's region, and the highlighted part must be exactly that region code.
+	it.each(collections.map((c) => [c.id, c] as const))('%s example is detected with its marked code', (_, c) => {
+		const { text, mark } = examplePlate(c);
+		const code = text.slice(mark[0], mark[1]);
+		expect(c.regions.some((r) => r.code === code)).toBe(true);
+		expect(detectPlate(text)).toContainEqual(
+			expect.objectContaining({ type: 'region', collectionId: c.id, regionCode: code })
+		);
+	});
+});
 
 describe('collection data', () => {
 	it.each(collections.map((c) => [c.id, c] as const))('%s has unique, well-formed codes', (_, c) => {

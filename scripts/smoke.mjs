@@ -754,19 +754,26 @@ try {
 	check('Austrian plate: Wien, band shows "A"', austrian.band === 'A' && /W\b.*Wien/.test(austrian.candidate ?? ''), JSON.stringify(austrian));
 	await shot('02c-add-austria');
 
-	// Bonus collection (CZ pre-2001): explanation with a band-less plate as wide as the others.
+	// Bonus collection (CZ pre-2001): explanation, and an example plate without the EU band
+	// (as wide as the others) with the district code highlighted.
 	await page.goto(`${APP}/country?id=cz-vintage`, { waitUntil: 'networkidle0' });
-	await page.waitForSelector('[data-testid=about] .plate');
-	const about = await page.$eval('[data-testid=about]', (s) => ({
-		text: s.innerText,
-		band: !!s.querySelector('.plate .band'),
-		em: s.querySelector('.plate').getBoundingClientRect().width / parseFloat(getComputedStyle(s.querySelector('.plate')).fontSize)
-	}));
+	await page.waitForSelector('[data-testid=example-plate] .plate');
+	const about = await page.evaluate(() => {
+		const plate = document.querySelector('[data-testid=example-plate] .plate');
+		return {
+			text: document.querySelector('[data-testid=about]').innerText,
+			band: !!plate.querySelector('.band'),
+			plate: plate.innerText,
+			mark: plate.querySelector('mark')?.textContent,
+			em: plate.getBoundingClientRect().width / parseFloat(getComputedStyle(plate).fontSize)
+		};
+	});
 	check(
 		'pre-2001 collection explains the plates, plate shown without the EU band',
 		about.text.includes('1960') && about.text.includes('Gottwaldov') && !about.band,
 		about.text.slice(0, 80)
 	);
+	check('example plate highlights the region code', about.plate === 'BN 12-34' && about.mark === 'BN', JSON.stringify(about));
 	check(
 		'band-less plate is as wide as the others (relative to font size)',
 		Math.abs(about.em - badgeEm) < 0.05,

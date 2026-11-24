@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { listSightings } from '#lib/db/sightings.js';
-	import { getCollection, getRegion } from '#lib/collections.js';
+	import { examplePlate, getCollection, getRegion, isBandless, isDarkPlate } from '#lib/collections.js';
 	import type { NationwideFormat } from '#lib/plates/detect.js';
 	import { collectionProgress, countByRegion, countNationwide, regionStats } from '#lib/progress.js';
 	import { formatDateTime, t } from '#lib/i18n/i18n.svelte.js';
@@ -95,8 +95,20 @@
 		<p class="muted">{t('country.notFound')}</p>
 	{:else}
 		{@const name = t(`collection.${collection.id}`)}
+		{@const example = examplePlate(collection)}
 		<header class="card stack tight">
 			<h1><span aria-hidden="true">{collection.flag}</span> {name}</h1>
+			<!-- Made-up plate showing where the region code is (data: collections.ts). -->
+			<div class="example" data-testid="example-plate">
+				<PlateBadge
+					text={example.text}
+					country={collection.bandCode}
+					mark={example.mark}
+					plain={isBandless(collection.id, null)}
+					dark={isDarkPlate(collection.id, null)}
+				/>
+				<span class="muted">{t('country.example')}</span>
+			</div>
 			<ProgressBar value={progress.ratio} label={t('progress.label', { name, found: progress.found, total: progress.total })} />
 			<div class="sub">
 				<strong>{t('progress.found', { found: progress.found, total: progress.total })}</strong>
@@ -107,10 +119,7 @@
 		{#if collection.id === 'cz-vintage'}
 			<!-- What these plates are and why they still count (facts: src/lib/data/cz-vintage.ts). -->
 			<section class="card about" data-testid="about">
-				<div class="about-head">
-					<PlateBadge text="BN 12-34" country="CZ" plain />
-					<h2>{t('about.cz-vintage.title')}</h2>
-				</div>
+				<h2>{t('about.cz-vintage.title')}</h2>
 				<p>{t('about.cz-vintage.what')}</p>
 				<p>{t('about.cz-vintage.valid')}</p>
 				<p class="muted">{t('about.cz-vintage.rare')}</p>
@@ -119,10 +128,7 @@
 		{:else if collection.id === 'at-vintage'}
 			<!-- Facts: src/lib/data/at.ts (atVintageRegions) -->
 			<section class="card about" data-testid="about">
-				<div class="about-head">
-					<PlateBadge text="W 123.456" country="A" dark />
-					<h2>{t('about.at-vintage.title')}</h2>
-				</div>
+				<h2>{t('about.at-vintage.title')}</h2>
 				<p>{t('about.at-vintage.what')}</p>
 				<p>{t('about.at-vintage.valid')}</p>
 				<p class="muted">{t('about.at-vintage.map')}</p>
@@ -130,20 +136,14 @@
 		{:else if collection.id === 'ua-vintage'}
 			<!-- Facts: src/lib/data/ua.ts (uaVintageRegions) -->
 			<section class="card about" data-testid="about">
-				<div class="about-head">
-					<PlateBadge text="123-45 KI" country="UA" plain />
-					<h2>{t('about.ua-vintage.title')}</h2>
-				</div>
+				<h2>{t('about.ua-vintage.title')}</h2>
 				<p>{t('about.ua-vintage.what')}</p>
 				<p>{t('about.ua-vintage.valid')}</p>
 			</section>
 		{:else if collection.id === 'pl-vintage'}
 			<!-- Facts: src/lib/data/pl-vintage.ts -->
 			<section class="card about" data-testid="about">
-				<div class="about-head">
-					<PlateBadge text="KRA 1234" country="PL" dark />
-					<h2>{t('about.pl-vintage.title')}</h2>
-				</div>
+				<h2>{t('about.pl-vintage.title')}</h2>
 				<p>{t('about.pl-vintage.what')}</p>
 				<p>{t('about.pl-vintage.valid')}</p>
 				<p class="muted">{t('about.pl-vintage.map')}</p>
@@ -280,13 +280,7 @@
 	.about .muted {
 		font-size: 0.9rem;
 	}
-	.about-head {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		flex-wrap: wrap;
-	}
-	.about-head h2 {
+	.about h2 {
 		margin: 0;
 		font-size: 1.05rem;
 	}
@@ -301,6 +295,15 @@
 	}
 	.tight {
 		gap: 0.5rem;
+	}
+	.example {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		font-size: 0.85rem;
+	}
+	.example :global(.plate) {
+		font-size: 1rem;
 	}
 	.sub {
 		display: flex;

@@ -69,4 +69,9 @@ export interface CollectionDef {
 	 * progress). Empty when the country has no plates without a region.
 	 */
 	nationwideTypes: NationwideFormat[];
+	/**
+	 * A short made-up example plate with the region part in brackets: "[BA]-123AB",
+	 * "1[B]2 3456", "AB-123-CD [75]". Shown on the collection's page (`examplePlate`).
+	 */
+	example: string;
 }

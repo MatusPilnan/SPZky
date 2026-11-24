@@ -28,7 +28,8 @@ export const collections: CollectionDef[] = [
 		bonus: false,
 		plateStyle: 'eu',
 		regions: skRegions,
-		nationwideTypes: ['sk-2023', 'ev', 'sk-personalized']
+		nationwideTypes: ['sk-2023', 'ev', 'sk-personalized'],
+		example: '[BA]-123AB'
 	},
 	{
 		id: 'cz',
@@ -38,7 +39,8 @@ export const collections: CollectionDef[] = [
 		bonus: false,
 		plateStyle: 'eu',
 		regions: czRegions,
-		nationwideTypes: ['ev', 'cz-personalized']
+		nationwideTypes: ['ev', 'cz-personalized'],
+		example: '1[B]2 3456'
 	},
 	{
 		id: 'cz-vintage',
@@ -48,9 +50,10 @@ export const collections: CollectionDef[] = [
 		bonus: true,
 		plateStyle: 'plain',
 		regions: czVintageRegions,
-		nationwideTypes: []
+		nationwideTypes: [],
+		example: '[BN] 12-34'
 	},
-	{ id: 'at', country: 'AT', bandCode: 'A', flag: '🇦🇹', bonus: false, plateStyle: 'eu', regions: atRegions, nationwideTypes: [] },
+	{ id: 'at', country: 'AT', bandCode: 'A', flag: '🇦🇹', bonus: false, plateStyle: 'eu', regions: atRegions, nationwideTypes: [], example: '[W] 12345 A' },
 	{
 		id: 'at-vintage',
 		country: 'AT',
@@ -59,19 +62,20 @@ export const collections: CollectionDef[] = [
 		bonus: true,
 		plateStyle: 'black',
 		regions: atVintageRegions,
-		nationwideTypes: []
+		nationwideTypes: [],
+		example: '[W] 123.456'
 	},
 	// Swiss plates have no EU band.
-	{ id: 'ch', country: 'CH', bandCode: 'CH', flag: '🇨🇭', bonus: false, plateStyle: 'plain', regions: chRegions, nationwideTypes: [] },
-	{ id: 'de', country: 'DE', bandCode: 'D', flag: '🇩🇪', bonus: false, plateStyle: 'eu', regions: deRegions, nationwideTypes: [] },
-	{ id: 'fr', country: 'FR', bandCode: 'F', flag: '🇫🇷', bonus: false, plateStyle: 'eu', regions: frRegions, nationwideTypes: [] },
-	{ id: 'bg', country: 'BG', bandCode: 'BG', flag: '🇧🇬', bonus: false, plateStyle: 'eu', regions: bgRegions, nationwideTypes: ['ev'] },
-	{ id: 'ro', country: 'RO', bandCode: 'RO', flag: '🇷🇴', bonus: false, plateStyle: 'eu', regions: roRegions, nationwideTypes: [] },
-	{ id: 'si', country: 'SI', bandCode: 'SLO', flag: '🇸🇮', bonus: false, plateStyle: 'eu', regions: siRegions, nationwideTypes: [] },
-	{ id: 'gr', country: 'GR', bandCode: 'GR', flag: '🇬🇷', bonus: false, plateStyle: 'eu', regions: grRegions, nationwideTypes: [] },
-	{ id: 'rs', country: 'RS', bandCode: 'SRB', flag: '🇷🇸', bonus: false, plateStyle: 'eu', regions: rsRegions, nationwideTypes: [] },
-	{ id: 'xk', country: 'XK', bandCode: 'RKS', flag: '🇽🇰', bonus: false, plateStyle: 'eu', regions: xkRegions, nationwideTypes: [] },
-	{ id: 'ua', country: 'UA', bandCode: 'UA', flag: '🇺🇦', bonus: false, plateStyle: 'eu', regions: uaRegions, nationwideTypes: [] },
+	{ id: 'ch', country: 'CH', bandCode: 'CH', flag: '🇨🇭', bonus: false, plateStyle: 'plain', regions: chRegions, nationwideTypes: [], example: '[ZH] 123456' },
+	{ id: 'de', country: 'DE', bandCode: 'D', flag: '🇩🇪', bonus: false, plateStyle: 'eu', regions: deRegions, nationwideTypes: [], example: '[M] AB 1234' },
+	{ id: 'fr', country: 'FR', bandCode: 'F', flag: '🇫🇷', bonus: false, plateStyle: 'eu', regions: frRegions, nationwideTypes: [], example: 'AB-123-CD [75]' },
+	{ id: 'bg', country: 'BG', bandCode: 'BG', flag: '🇧🇬', bonus: false, plateStyle: 'eu', regions: bgRegions, nationwideTypes: ['ev'], example: '[CA] 1234 AB' },
+	{ id: 'ro', country: 'RO', bandCode: 'RO', flag: '🇷🇴', bonus: false, plateStyle: 'eu', regions: roRegions, nationwideTypes: [], example: '[CJ] 12 ABC' },
+	{ id: 'si', country: 'SI', bandCode: 'SLO', flag: '🇸🇮', bonus: false, plateStyle: 'eu', regions: siRegions, nationwideTypes: [], example: '[LJ] AB-123' },
+	{ id: 'gr', country: 'GR', bandCode: 'GR', flag: '🇬🇷', bonus: false, plateStyle: 'eu', regions: grRegions, nationwideTypes: [], example: '[NA]B-1234' },
+	{ id: 'rs', country: 'RS', bandCode: 'SRB', flag: '🇷🇸', bonus: false, plateStyle: 'eu', regions: rsRegions, nationwideTypes: [], example: '[NS] 123-AB' },
+	{ id: 'xk', country: 'XK', bandCode: 'RKS', flag: '🇽🇰', bonus: false, plateStyle: 'eu', regions: xkRegions, nationwideTypes: [], example: '[01] 234-AB' },
+	{ id: 'ua', country: 'UA', bandCode: 'UA', flag: '🇺🇦', bonus: false, plateStyle: 'eu', regions: uaRegions, nationwideTypes: [], example: '[AA] 1234 BB' },
 	{
 		id: 'ua-vintage',
 		country: 'UA',
@@ -80,9 +84,10 @@ export const collections: CollectionDef[] = [
 		bonus: true,
 		plateStyle: 'plain',
 		regions: uaVintageRegions,
-		nationwideTypes: []
+		nationwideTypes: [],
+		example: '123-45 [KI]'
 	},
-	{ id: 'pl', country: 'PL', bandCode: 'PL', flag: '🇵🇱', bonus: false, plateStyle: 'eu', regions: plRegions, nationwideTypes: [] },
+	{ id: 'pl', country: 'PL', bandCode: 'PL', flag: '🇵🇱', bonus: false, plateStyle: 'eu', regions: plRegions, nationwideTypes: [], example: '[KR] 12345' },
 	{
 		id: 'pl-vintage',
 		country: 'PL',
@@ -91,9 +96,20 @@ export const collections: CollectionDef[] = [
 		bonus: true,
 		plateStyle: 'black',
 		regions: plVintageRegions,
-		nationwideTypes: []
+		nationwideTypes: [],
+		example: '[KR]A 1234'
 	}
 ];
+
+/** A collection's example plate: its text and which characters are the region part. */
+export function examplePlate(collection: CollectionDef): { text: string; mark: [number, number] } {
+	const open = collection.example.indexOf('[');
+	const close = collection.example.indexOf(']');
+	return {
+		text: collection.example.replace('[', '').replace(']', ''),
+		mark: [open, close - 1]
+	};
+}
 
 /** Plate looks like the old black plates (white on black, no band). */
 export function isDarkPlate(collectionId: string, type: PlateFormat | null | undefined): boolean {
