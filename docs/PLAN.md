@@ -630,6 +630,51 @@ Questions to decide before building:
 - **Privacy/sensitivity:** diplomatic and military plates are public on the road, but the
   app shouldn't present who a plate belongs to beyond the series type.
 
+## Plate scanner (OCR) — phase 11 (explored 2026-11-19, not started)
+
+Goal: read a plate with the camera instead of typing it. **Recognition must always run on
+the device** (owner's requirement): no cloud OCR, no CDN at run time.
+
+Options looked at (2026-11-19):
+
+| Option | Download | Verdict |
+| --- | --- | --- |
+| Phone keyboard's own text scanner (iOS "Scan Text" in a text field) | 0 | Works today on iOS only, manual; nothing to build. Android has no equivalent. |
+| Browser `TextDetector` (Shape Detection API) | 0 | Chrome lists text detection as "in progress", depends on the OS, no Safari/Firefox. Not reliable. |
+| Tesseract.js (general OCR, WASM) | ~5–15 MB (rough) | Made for documents; weak on angled, glary photos of plates without heavy pre-processing. |
+| **Plate-specific ONNX models in `onnxruntime-web`** | ~6–11 MB OCR + optional 7.8 MB detector + runtime | **Chosen direction.** |
+| Native ML Kit via an app wrapper (Capacitor) | — | Would end the plain PWA. No. |
+
+**Models** (both MIT):
+- [fast-plate-ocr](https://github.com/ankandrew/fast-plate-ocr): `cct_xs_v1_global.onnx`
+  (6.1 MB, up to 9 characters) or `cct_xs_v2_global.onnx` (10.9 MB, up to 10 characters,
+  also predicts the country from 65 regions, including every country we have except Kosovo).
+  Input: 128×64 RGB crop. Output alphabet `0-9A-Z` only.
+- [open-image-models](https://github.com/ankandrew/open-image-models):
+  `yolo-v9-t-384-license-plates-end2end.onnx` (7.8 MB) finds plates in a whole photo.
+  A browser demo running both in onnxruntime-web: <https://github.com/cyberbruce/lic>.
+
+**Plan when it's built:**
+1. Spike first: a dev-only page that runs the OCR model on photos of SK/CZ/AT/DE plates on
+   the owner's phone; measure accuracy and time per read before committing.
+2. MVP without the detector: camera view with a plate-shaped frame → crop → OCR on several
+   frames, majority vote → text goes into PlateInput. The user always confirms; the
+   existing `detectPlate` and suggestions do the rest. Never saves on its own.
+3. Later: the detector, so the plate doesn't have to be framed.
+4. Optionally use v2's country guess to rank the country candidates.
+
+**Constraints and decisions:**
+- **Not precached** with the app: an opt-in "Download plate scanner (~X MB)" in Settings
+  stores runtime + models in Cache Storage; after that it works offline. Files are hosted
+  on our own Pages site (copied at build time), never fetched from a CDN.
+- **No diacritics** in the model's alphabet: MÜ (DE), ČA/ŠA (RS) come back as MU/CA/SA.
+  When a reading matches nothing, try the diacritic variants against the region lists.
+- GitHub Pages can't send COOP/COEP headers, so WASM runs **single-threaded**; fine for a
+  128×64 crop. WebGPU backend where available.
+- Camera via `getUserMedia` (HTTPS on Pages is enough).
+- Reported accuracy of the older models ~93 % per whole plate: good as a suggestion, not
+  for saving automatically.
+
 ## Fixes after v0.7.0 (planned and done 2026-11-16)
 
 All seven done; how they were solved is noted per item.
@@ -686,8 +731,9 @@ All seven done; how they were solved is noted per item.
 | 6   | Maps: boundary data → SVG, colored map views                                               | ✅ done (v0.5.0)          |
 | 7   | Sync: Supabase project, schema + RLS, email-code sign-in, sync engine, first-login merge  | ✅ done (v0.6.0; export/import v0.6.0, Home sync button v0.7.0, fixes + address/map v0.8.0) |
 | 8   | Vintage CZ polish: plate look without the EU band, "About these plates" (see above)      | ✅ done (v0.9.0)          |
-| 9   | More countries, one per release, via the region-data checklist (see "More countries")    | planned                   |
+| 9   | More countries, one per release, via the region-data checklist (see "More countries")    | ✅ done (v0.10.0–v0.12.0) |
 | 10  | Special series: diplomatic, military, trade/test… (see "Special series")                 | planned                   |
+| 11  | Plate scanner: on-device OCR with plate-specific ONNX models (see "Plate scanner")         | explored, not started     |
 
 Deploy comes before the remaining features so the app can be installed and tested on a phone
 over HTTPS (needed for the service worker, install prompt and GPS) from then on.
