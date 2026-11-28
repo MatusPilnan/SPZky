@@ -3,6 +3,40 @@
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org/);
 entries are generated from [Conventional Commits](https://www.conventionalcommits.org/) by `npm run release`.
 
+## [0.15.0](https://github.com/MatusPilnan/SPZky/compare/v0.14.1...v0.15.0) - 2026-11-28
+
+### Features
+
+- bonus collection of countries without regional codes ([61fc855](https://github.com/MatusPilnan/SPZky/commit/61fc8550e5cc7c7c59a2b60a7a6b48b350327b03))
+- **gb:** United Kingdom with 433 memory tags ([a300c7b](https://github.com/MatusPilnan/SPZky/commit/a300c7be86766bb90daf86a4bc16fd9b870c76c0))
+- **tr:** Turkey with 81 province numbers and a province map ([331d515](https://github.com/MatusPilnan/SPZky/commit/331d515a031fb1eacbf3aace58fcca9f37caa28f))
+- **es:** Spain with the 55 province codes of pre-2000 plates ([8f4f296](https://github.com/MatusPilnan/SPZky/commit/8f4f296a01dea1cc21869525d683ab3b68e4548b))
+- **it:** Italy with the 103 province codes of pre-1994 plates ([9e3781a](https://github.com/MatusPilnan/SPZky/commit/9e3781ac06c1b947ca5db10307bfd5e75a1b6f9b))
+- **md:** Moldova with the 42 district codes of 1992–2015 plates ([3d86b3f](https://github.com/MatusPilnan/SPZky/commit/3d86b3f7ed0896ef661a412fcc4e7dbb96847f52))
+- **al:** Albania with the 36 district codes of 1993–2011 plates ([5cdadd9](https://github.com/MatusPilnan/SPZky/commit/5cdadd99cc838dcb032006c64c9e5ac0a06bd341))
+- **by:** Belarus with 8 region digits and a region map ([bc789be](https://github.com/MatusPilnan/SPZky/commit/bc789be724f69f6ddd609e28b6fb158e69d600ae))
+- **ie:** Ireland with 30 county marks and a county map ([f330f75](https://github.com/MatusPilnan/SPZky/commit/f330f751a8def880bf6316f3a954fdb3689bff9e))
+- **mk:** North Macedonia with 34 area codes and an area map ([3341f7d](https://github.com/MatusPilnan/SPZky/commit/3341f7d8871cd1379e3e31bc32363da9f718e5b4))
+- **me:** Montenegro with 25 municipality codes and a municipality map ([4b14f9d](https://github.com/MatusPilnan/SPZky/commit/4b14f9ddf231ea34d7048174746d87f15a696f79))
+- **hr:** Croatia with 34 area codes and a county map ([90d8438](https://github.com/MatusPilnan/SPZky/commit/90d84381ebc6c27dbcc9a75df2adf7c9f4504f30))
+- show countries without regional codes on the continent map ([a031281](https://github.com/MatusPilnan/SPZky/commit/a0312815e7121ee230ab20e8d94f5838b64ffb41))
+- example plate with the region code highlighted on each collection page ([6cab573](https://github.com/MatusPilnan/SPZky/commit/6cab573f923fdce47dd3af99240d4ba2c76600b7))
+
+### Bug fixes
+
+- scale long collection names to fit the Home tiles ([4d768a0](https://github.com/MatusPilnan/SPZky/commit/4d768a055f236ec08237779771eef1569f2e0563))
+
+### Performance
+
+- simplify the offline country outlines ([9e1ee4c](https://github.com/MatusPilnan/SPZky/commit/9e1ee4c15fdc36cf8428acd2cfee64689a896e95))
+
+### Other changes
+
+- mark the remaining European countries as done ([4cd4206](https://github.com/MatusPilnan/SPZky/commit/4cd4206664ebaf8ab13f7c62f78bf919c7d1dfac))
+- plan the remaining European countries ([bad65d0](https://github.com/MatusPilnan/SPZky/commit/bad65d0d542e957cecd7dad9dd3ed1862c6c1a44))
+- remove an editor backup file committed by mistake ([0b9104a](https://github.com/MatusPilnan/SPZky/commit/0b9104a1b566f18bd08ea9f01a7648c8894e6b56))
+- plan an on-device plate scanner (OCR) ([d7319f2](https://github.com/MatusPilnan/SPZky/commit/d7319f2dde16a12cf6f20ef91034c93c301aa519))
+
 ## [0.14.1](https://github.com/MatusPilnan/SPZky/compare/v0.14.0...v0.14.1) - 2026-11-19
 
 ### Bug fixes
