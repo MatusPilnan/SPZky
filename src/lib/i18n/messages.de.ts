@@ -355,6 +355,7 @@ export const de: Messages = {
 	'about.no-region.how':
 		'Kennzeichen dieser Länder werden nicht automatisch erkannt: Wähle beim Hinzufügen diese Sammlung und das Land von Hand oder nutze die Schnellerfassung.',
 	'tileName.gb': 'Großbritannien',
+	'tileName.mk': 'N.-Mazedonien',
 	'collection.tr': 'Türkei',
 	'collection.es': 'Spanien',
 	'collection.it': 'Italien',

@@ -355,7 +355,8 @@ export const en = {
 	'about.no-region.how':
 		'Plates from these countries aren’t recognised automatically: when adding, choose this collection and the country by hand, or use quick entry.',
 	/** Shorter name for the small Home tiles, where the full one doesn't fit. */
-	'tileName.gb': 'United Kingdom',
+	'tileName.gb': 'UK',
+	'tileName.mk': 'N. Macedonia',
 	'collection.tr': 'Turkey',
 	'collection.es': 'Spain',
 	'collection.it': 'Italy',
@@ -744,6 +745,7 @@ export const sk: Messages = {
 	'about.no-region.how':
 		'ŠPZ z týchto krajín sa nerozpoznávajú automaticky: pri pridávaní vyber túto zbierku a krajinu ručne, alebo použi rýchly zápis.',
 	'tileName.gb': 'Veľká Británia',
+	'tileName.mk': 'S. Macedónsko',
 	'collection.tr': 'Turecko',
 	'collection.es': 'Španielsko',
 	'collection.it': 'Taliansko',

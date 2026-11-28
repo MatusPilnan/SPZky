@@ -14,7 +14,7 @@
 	let { collection, progress }: Props = $props();
 	const name = $derived(t(`collection.${collection.id}`));
 	/** Collections whose full name is too long for a tile in some language. */
-	const SHORT_NAMES: Partial<Record<string, 'tileName.gb'>> = { gb: 'tileName.gb' };
+	const SHORT_NAMES: Partial<Record<string, 'tileName.gb' | 'tileName.mk'>> = { gb: 'tileName.gb', mk: 'tileName.mk' };
 	const tileName = $derived(SHORT_NAMES[collection.id] ? t(SHORT_NAMES[collection.id]!) : name);
 	const pct = $derived(Math.round(progress.ratio * 100));
 	// The arc uses the exact share, so 1 of 714 still shows a sliver (the text says 0 %).
@@ -27,7 +27,7 @@
 	 * below a readable minimum.
 	 */
 	let nameEl = $state<HTMLSpanElement | null>(null);
-	const MIN_PX = 8;
+	const MIN_PX = 7;
 	$effect(() => {
 		const el = nameEl;
 		if (!el) return;
