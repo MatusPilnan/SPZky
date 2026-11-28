@@ -428,6 +428,26 @@ describe('detectPlate: Italy', () => {
 	});
 });
 
+describe('detectPlate: Spain', () => {
+	const es = (raw: string) =>
+		detectPlate(raw)
+			.filter((d) => d.collectionId === 'es')
+			.map((d) => (d.type === 'region' ? d.regionCode : `*:${d.format}`));
+
+	it('province code on plates until 2000', () => {
+		expect(es('M-1234-AB')).toEqual(['M']);
+		expect(es('GC 1234 Z')).toEqual(['GC']);
+		expect(es('M-960985')).toEqual(['M']); // before 1971
+		expect(es('PM-1234-AB')).toEqual(['PM']); // Baleares until 1996
+		expect(es('LR-1234-AB')).toEqual([]); // planned for La Rioja, never used
+	});
+
+	it('plates since 2000 are nationwide (consonants only)', () => {
+		expect(es('1234 BCD')).toEqual(['*:es-2000']);
+		expect(es('1234 ABC')).toEqual([]);
+	});
+});
+
 describe('detectPlate: Greece', () => {
 	const gr = (raw: string) =>
 		detectPlate(raw)

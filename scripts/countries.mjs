@@ -24,7 +24,8 @@ export const COUNTRIES = {
 	BY: '112',
 	AL: '008',
 	MD: '498',
-	IT: '380'
+	IT: '380',
+	ES: '724'
 };
 
 /**

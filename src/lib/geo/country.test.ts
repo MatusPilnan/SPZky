@@ -47,6 +47,8 @@ describe('countryAt', () => {
 		['Chișinău', 47.0105, 28.8638, 'MD'],
 		['Milan', 45.4642, 9.19, 'IT'],
 		['Palermo (Sicily)', 38.1157, 13.3615, 'IT'],
+		['Madrid', 40.4168, -3.7038, 'ES'],
+		['Palma (Mallorca)', 39.5696, 2.6502, 'ES'],
 		['Tiraspol (Transnistria, part of Moldova)', 46.8403, 29.6433, 'MD'],
 		['Belgrade (not Kosovo)', 44.7866, 20.4489, 'RS'],
 		['Corte (Corsica)', 42.3061, 9.1497, 'FR'],

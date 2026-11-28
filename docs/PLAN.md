@@ -205,6 +205,14 @@ checklist "Region data" in `CLAUDE.md` for every country added later.
   3.0); Monza → MI, Fermo → AP, Barletta-Andria-Trani → BA and FG, Sud Sardegna → CA.
   Sources: it.wikipedia "Sigle automobilistiche italiane" and "Targhe automobilistiche
   italiane", en.wikipedia (checked 2026-11-28).
+- **Spain** (2026-11-28): current plates (`1234 BCD`, since 18 Sep 2000) show no province;
+  the collection is the **55 province codes of the provincial plates** (`M-1234-AB`, before
+  1971 `M-123456`), `regionalUntil: 2000`, plate look without band. Provincial plates stay
+  unless the owner asks for a new one (DGT). Includes the renamed GE (→ GI 1992), PM (→ IB
+  1996), OR (→ OU 1998), rarer than the rest. Left out: SH (Sahara, until 1976), pre-1926
+  codes, special series. Current plates are nationwide `es-2000` (consonants only, a shape
+  no other country uses here, so not fallback-only). Map: 52 provinces (INE, attribution).
+  Sources: es.wikipedia "Matrículas automovilísticas de España", DGT (checked 2026-11-28).
 - **Kosovo** (phase 9, 2026-11-16, owner's decision: own collection): **7** district codes
   01–07 (RKS plates since Dec 2010, `01 234-AB`, numbers from 101), band code RKS, country
   code XK (user-assigned; Natural Earth has no numeric code, so `build-borders.mjs` also
@@ -377,6 +385,7 @@ raw, loaded on demand and precached for offline use):
 | RO | 41 counties + Bucharest | gbOpen ROU ADM1: World Bank, 2017 | CC BY 4.0 |
 | GR | 13 regions + Mount Athos (alias of Central Macedonia), prefecture codes grouped by region | gbOpen GRC ADM2: EuroGeoGraphics | CC BY 4.0 |
 | CH | 26 cantons | gbOpen CHE ADM1: swisstopo, 2022 | swisstopo open government data (free use, attribution) |
+| ES | 50 provinces + Ceuta and Melilla | gbOpen ESP ADM2: INE, 2018 | INE data licence (free use with attribution) |
 | IT | 107 provinces (2023); later provinces drawn under the old plates' code | gbOpen ITA ADM3: ISTAT, 2023 | CC BY 3.0 |
 | MD | 35 districts and municipalities, Gagauzia, Transnistria | gbHumanitarian MDA ADM1: UNHCR, 2022 | CC BY 3.0 IGO |
 | AL | 36 districts (1993–2015 units) | gbOpen ALB ADM2: geoBoundaries (Wikimedia Commons), 2021 | CC BY 2.5 |

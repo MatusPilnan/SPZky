@@ -194,6 +194,15 @@ const MAPS = [
 		license: 'swisstopo OGD (attribution)'
 	},
 	{
+		// 50 provinces + Ceuta and Melilla (es.ts maps the codes, incl. the renamed GE/OR/PM).
+		file: 'es-provinces',
+		url: `${RELEASE}/gbOpen/ESP/ADM2/geoBoundaries-ESP-ADM2_simplified.geojson`,
+		simplify: '3%',
+		center: [-3.7, 40.2],
+		attribution: '© INE via geoBoundaries',
+		license: 'INE data licence (attribution)'
+	},
+	{
 		// Today's 107 provinces; later ones belong to the code of the old plates (it.ts).
 		file: 'it-provinces',
 		url: `${RELEASE}/gbOpen/ITA/ADM3/geoBoundaries-ITA-ADM3_simplified.geojson`,

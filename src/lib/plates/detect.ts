@@ -72,7 +72,9 @@ export type RegionFormat =
 	/** MD 1992–2015: district code (1–2 letters) + 2 letters + 3 digits (C AB 123), still valid. */
 	| 'md-district'
 	/** IT until 1994: province code (Rome: ROMA) + up to 6 characters, at most one letter (MI 98A365). */
-	| 'it-province';
+	| 'it-province'
+	/** ES until 2000: province code + 4 digits + 1–2 letters (M-1234-AB), before 1971 + up to 6 digits. */
+	| 'es-province';
 
 /** Recognised plate formats without a region; they go to the country's nationwide subcollection. */
 export type NationwideFormat =
@@ -89,7 +91,9 @@ export type NationwideFormat =
 	/** MD since March 2015: ABC 123, no region. */
 	| 'md-2015'
 	/** IT since 1994: AB 123 CD, no province. */
-	| 'it-1994';
+	| 'it-1994'
+	/** ES since September 2000: 1234 BCD, no province. */
+	| 'es-2000';
 
 export type PlateFormat = RegionFormat | NationwideFormat;
 
@@ -508,6 +512,19 @@ function detectItalian(n: string): Detection[] {
 	return /^[A-Z]{2}\d{3}[A-Z]{2}$/.test(n) ? [nationwide('it', 'it-1994', 'low')] : [];
 }
 
+/**
+ * Spain: provincial plates until September 2000, province code + 4 digits + 1–2 letters
+ * (M-1234-AB; before 1971 code + up to 6 digits, M-123456), still on the road. Plates since
+ * 2000 (1234 BCD, consonants only) have no province and go to the nationwide subcollection.
+ */
+function detectSpanish(n: string): Detection[] {
+	if (/^\d{4}[BCDFGHJKLMNPRSTVWXYZ]{3}$/.test(n)) return [nationwide('es', 'es-2000', 'high')];
+	const m = /^([A-Z]{1,2})(?:\d{4}[A-Z]{1,2}|[1-9]\d{0,5})$/.exec(n);
+	if (!m) return [];
+	const d = region('es', m[1], 'es-province', 'high');
+	return d ? [d] : [];
+}
+
 export function detectionKey(d: Detection): string {
 	return d.type === 'region' ? `${d.collectionId}:${d.regionCode}` : `${d.collectionId}:*${d.format}`;
 }
@@ -524,7 +541,7 @@ export function detectPlate(raw: string): Detection[] {
 	if (n.length < 5) return [];
 
 	const seen = new Set<string>();
-	const all = [...detectSlovak(n), ...detectCzech(n), ...detectAustrian(n, raw), ...detectPolish(n), ...detectGerman(n, raw), ...detectUkrainian(n), ...detectFrench(n), ...detectBulgarian(n), ...detectRomanian(n), ...detectSlovenian(n), ...detectSerbian(n), ...detectGreek(n), ...detectKosovar(n), ...detectSwiss(n), ...detectCroatian(n), ...detectMontenegrin(n), ...detectMacedonian(n), ...detectIrish(n), ...detectBelarusian(n), ...detectAlbanian(n), ...detectMoldovan(n), ...detectItalian(n)]
+	const all = [...detectSlovak(n), ...detectCzech(n), ...detectAustrian(n, raw), ...detectPolish(n), ...detectGerman(n, raw), ...detectUkrainian(n), ...detectFrench(n), ...detectBulgarian(n), ...detectRomanian(n), ...detectSlovenian(n), ...detectSerbian(n), ...detectGreek(n), ...detectKosovar(n), ...detectSwiss(n), ...detectCroatian(n), ...detectMontenegrin(n), ...detectMacedonian(n), ...detectIrish(n), ...detectBelarusian(n), ...detectAlbanian(n), ...detectMoldovan(n), ...detectItalian(n), ...detectSpanish(n)]
 		.filter((d) => {
 			const key = detectionKey(d);
 			if (seen.has(key)) return false;
