@@ -192,6 +192,17 @@ const MAPS = [
 		license: 'swisstopo OGD (attribution)'
 	},
 	{
+		// 84 municipalities grouped into the 34 registration areas (mk.ts).
+		file: 'mk-areas',
+		url: `${RELEASE}/gbOpen/MKD/ADM2/geoBoundaries-MKD-ADM2_simplified.geojson`,
+		groupBy: 'scripts/data/mk-municipality-areas.json',
+		dissolve: true,
+		simplify: '10%',
+		center: [21.7, 41.6],
+		attribution: '© EuroGeographics via geoBoundaries',
+		license: 'CC BY 4.0'
+	},
+	{
 		// 23 municipalities of 2017; Tuzi (2018) and Zeta (2022) are still part of Podgorica
 		// there, so TZ and ZT share its area (me.ts). ODbL (share-alike): this generated file
 		// is under the same licence.

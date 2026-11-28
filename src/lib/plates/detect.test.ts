@@ -282,6 +282,32 @@ describe('detectPlate: Montenegro', () => {
 	});
 });
 
+describe('detectPlate: North Macedonia', () => {
+	const mk = (raw: string) =>
+		detectPlate(raw)
+			.filter((d) => d.collectionId === 'mk')
+			.map((d) => `${(d as { regionCode: string }).regionCode}:${d.confidence}`);
+
+	it('area + 4 digits (3 on 1993–2012 plates) + 2 letters', () => {
+		expect(mk('SK 1234 AB')).toEqual(['SK:high']);
+		expect(mk('OH 123-AB')).toEqual(['OH:high']);
+		expect(mk('SK 12345 AB')).toEqual([]);
+		expect(mk('SK 1234 A')).toEqual([]);
+		expect(mk('SK 1234 QW')).toEqual([]);
+	});
+
+	it('ŠT on old plates is Štip (ST)', () => {
+		expect(mk('ŠT 123-AB')).toEqual(['ST:medium']);
+		expect(mk('ST 1234 AB')).toEqual(['ST:high']);
+	});
+
+	it('overlaps with Slovakia, Croatia and Serbia: the country choice decides', () => {
+		expect(regions('SK 1234 AB').sort()).toEqual(['hr:SK', 'mk:SK']);
+		expect(orderByCountry(detectPlate('SK 1234 AB'), ['MK'])[0]).toMatchObject({ collectionId: 'mk', regionCode: 'SK' });
+		expect(orderByCountry(detectPlate('SK 1234 AB'), ['HR'])[0]).toMatchObject({ collectionId: 'hr', regionCode: 'SK' });
+	});
+});
+
 describe('detectPlate: Greece', () => {
 	const gr = (raw: string) =>
 		detectPlate(raw)

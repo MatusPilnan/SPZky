@@ -148,6 +148,15 @@ checklist "Region data" in `CLAUDE.md` for every country added later.
   plates. Map: 23 municipalities of 2017; TZ and ZT drawn in Podgorica (split later).
   Sources: en.wikipedia "Vehicle registration plates of Montenegro", sr.wikipedia
   "Регистарске ознаке у Црној Гори" (checked 2026-11-28).
+- **North Macedonia** (2026-11-28): **34** area codes, `SK 1234 AB` since 2012 (band NMK
+  since 2019); 1993–2012 plates with 3 digits are still on the road and detected too.
+  Codes added in batches 2012–2020 (latest DH, KS 2019; PE 2020). ŠT (Štip's code until
+  2012) on old plates matches ST through the diacritic fold, so it's not a separate code.
+  Left out: TV (Titov Veles, until 1996), diplomatic, police, dealer. Same shape as SK/HR/RS
+  plates: GPS decides. Map: 84 municipalities grouped into the 34 areas
+  (`scripts/data/mk-municipality-areas.json`). Sources: en.wikipedia "Vehicle registration
+  plates of North Macedonia" (citing the official regulation), openvan.camp (checked
+  2026-11-28); no Macedonian-language list was reachable.
 - **Kosovo** (phase 9, 2026-11-16, owner's decision: own collection): **7** district codes
   01–07 (RKS plates since Dec 2010, `01 234-AB`, numbers from 101), band code RKS, country
   code XK (user-assigned; Natural Earth has no numeric code, so `build-borders.mjs` also
@@ -320,6 +329,7 @@ raw, loaded on demand and precached for offline use):
 | RO | 41 counties + Bucharest | gbOpen ROU ADM1: World Bank, 2017 | CC BY 4.0 |
 | GR | 13 regions + Mount Athos (alias of Central Macedonia), prefecture codes grouped by region | gbOpen GRC ADM2: EuroGeoGraphics | CC BY 4.0 |
 | CH | 26 cantons | gbOpen CHE ADM1: swisstopo, 2022 | swisstopo open government data (free use, attribution) |
+| MK | 84 municipalities grouped into 34 registration areas | gbOpen MKD ADM2: EuroGeographics, 2016 | CC BY 4.0 |
 | ME | 23 municipalities (2017; Tuzi and Zeta still in Podgorica) | gbOpen MNE ADM1: OpenStreetMap, 2017 | ODbL 1.0 (share-alike: the generated `me-municipalities.ts` is under the same licence) |
 | HR | 21 counties (incl. City of Zagreb), area codes grouped by county | gbOpen HRV ADM1: OpenStreetMap, 2017 | ODbL 1.0 (share-alike: the generated `hr-counties.ts` is under the same licence) |
 | XK | 7 districts | gbOpen XKX ADM1: OpenStreetMap | CC BY-SA 2.0 (share-alike: the generated `xk-districts.ts` is under the same licence) |

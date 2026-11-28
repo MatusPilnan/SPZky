@@ -35,6 +35,8 @@ describe('countryAt', () => {
 		['Neum (Bosnia, between Croatian land)', 42.9233, 17.6158, null],
 		['Podgorica', 42.4304, 19.2594, 'ME'],
 		['Herceg Novi (next to HR)', 42.4531, 18.5375, 'ME'],
+		['Skopje', 41.9981, 21.4254, 'MK'],
+		['Ohrid', 41.1172, 20.8016, 'MK'],
 		['Belgrade (not Kosovo)', 44.7866, 20.4489, 'RS'],
 		['Corte (Corsica)', 42.3061, 9.1497, 'FR'],
 		['Kyiv', 50.45, 30.523, 'UA'],

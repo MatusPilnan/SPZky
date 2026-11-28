@@ -57,7 +57,9 @@ export type RegionFormat =
 	/** HR since 1992: area code + 3–4 digits + 1–2 letters (ZG 123-AB, ST 1234-A). */
 	| 'hr-standard'
 	/** ME since 2008: municipality code + 2 letters + 3 digits (PG AB 123). */
-	| 'me-standard';
+	| 'me-standard'
+	/** MK: area code + 4 digits (3 on 1993–2012 plates) + 2 letters (SK 1234 AB). */
+	| 'mk-standard';
 
 /** Recognised plate formats without a region; they go to the country's nationwide subcollection. */
 export type NationwideFormat =
@@ -397,6 +399,19 @@ function detectMontenegrin(n: string): Detection[] {
 		.filter((d): d is Detection => d !== null);
 }
 
+/**
+ * North Macedonia: area code + 4 digits (since 2012) or 3 digits (1993–2012 plates, still on the
+ * road) + 2 letters, never Q, W, X, Y. ŠT on old plates is Štip's former spelling of ST.
+ */
+function detectMacedonian(n: string): Detection[] {
+	const m = /^([A-ZŠ]{2})\d{3,4}[A-PR-VZ]{2}$/.exec(n);
+	if (!m) return [];
+	const { codes, exact } = codesFor('mk', m[1]);
+	return codes
+		.map((code) => region('mk', code, 'mk-standard', exact ? 'high' : 'medium'))
+		.filter((d): d is Detection => d !== null);
+}
+
 export function detectionKey(d: Detection): string {
 	return d.type === 'region' ? `${d.collectionId}:${d.regionCode}` : `${d.collectionId}:*${d.format}`;
 }
@@ -412,7 +427,7 @@ export function detectPlate(raw: string): Detection[] {
 	if (n.length < 5) return [];
 
 	const seen = new Set<string>();
-	return [...detectSlovak(n), ...detectCzech(n), ...detectAustrian(n, raw), ...detectPolish(n), ...detectGerman(n, raw), ...detectUkrainian(n), ...detectFrench(n), ...detectBulgarian(n), ...detectRomanian(n), ...detectSlovenian(n), ...detectSerbian(n), ...detectGreek(n), ...detectKosovar(n), ...detectSwiss(n), ...detectCroatian(n), ...detectMontenegrin(n)]
+	return [...detectSlovak(n), ...detectCzech(n), ...detectAustrian(n, raw), ...detectPolish(n), ...detectGerman(n, raw), ...detectUkrainian(n), ...detectFrench(n), ...detectBulgarian(n), ...detectRomanian(n), ...detectSlovenian(n), ...detectSerbian(n), ...detectGreek(n), ...detectKosovar(n), ...detectSwiss(n), ...detectCroatian(n), ...detectMontenegrin(n), ...detectMacedonian(n)]
 		.filter((d) => {
 			const key = detectionKey(d);
 			if (seen.has(key)) return false;
