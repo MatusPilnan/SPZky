@@ -625,6 +625,19 @@ seen in SK/CZ):
 Open: which countries, in which order (owner to decide), and whether very large lists
 (PL, DE) need search/filter in the grid first.
 
+**The rest of Europe** (owner, 2026-11-28: "start adding the rest of European countries",
+one commit per country):
+- In: Croatia (done), Montenegro, North Macedonia, Ireland, Belarus, United Kingdom,
+  Turkey.
+- **Spain, Italy, Albania, Moldova** (current plates without a region, older regional plates
+  still valid): the **older regional codes become the country's main collection** (owner's
+  choice); current plates go to the nationwide subcollection.
+- Not now (owner's choice): Russia (size, map frame further east). Not asked yet: Norway
+  (letters tied to the first registration office, assigned loosely since 2007), Finland
+  (only Åland's ÅL is regional), Iceland (unclear whether old regional plates remain).
+- Countries without any regional plate are dotted on the continent map (`NATIONWIDE_ONLY`
+  in `scripts/countries.mjs`).
+
 ## Special series — phase 10 (planned 2026-11-16, not started)
 
 Goal: collect plates of special series that are not regional and not covered by the
