@@ -6,15 +6,27 @@
 // Source: Natural Earth admin-0 countries (public domain) via the world-atlas
 // package. Coordinates are rounded to 3 decimals (~100 m), which is far below
 // the dataset's own accuracy. Countries: scripts/countries.mjs.
+// The outlines ship with the app (precached), so they are simplified with mapshaper
+// (topology-aware: neighbours keep the same border, so a point near a land border still
+// lands in exactly one country) and islets under 2 km² are dropped; detail along coasts
+// (British, Croatian, Greek islands) is what made the file large. 45% keeps coastal towns
+// on land (Dubrovnik failed at 30%) at ~300 kB instead of ~740 kB.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import mapshaper from 'mapshaper';
 import { feature } from 'topojson-client';
 import { COUNTRIES, countryOfFeature } from './countries.mjs';
 const resolution = process.argv[2] ?? '10m';
 
 const require = createRequire(import.meta.url);
 const topology = JSON.parse(readFileSync(require.resolve(`world-atlas/countries-${resolution}.json`), 'utf-8'));
-const all = feature(topology, topology.objects.countries).features;
+const world = feature(topology, topology.objects.countries);
+for (const f of world.features) f.properties = { ...f.properties, id: String(f.id ?? '') };
+const simplified = await mapshaper.applyCommands(
+	'-i in.json -filter-islands min-area=2km2 -simplify 45% keep-shapes -o out.json format=geojson',
+	{ 'in.json': JSON.stringify(world) }
+);
+const all = JSON.parse(simplified['out.json']).features.map((f) => ({ ...f, id: f.properties.id }));
 
 const round = (n) => Math.round(n * 1000) / 1000;
 const out = {};
