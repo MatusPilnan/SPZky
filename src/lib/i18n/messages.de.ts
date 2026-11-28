@@ -37,6 +37,8 @@ export const de: Messages = {
 	'country.noneFound': 'Noch nichts gefunden.',
 	'country.allFound': 'Alle gefunden! 🎉',
 	'country.example': 'Beispiel: Der markierte Teil ist der Regionscode',
+	'country.regionalUntil':
+		'Seit {year} ausgegebene Kennzeichen zeigen keine Region. Die Codes hier stammen von älteren Kennzeichen, die noch unterwegs sind; neuere zählen als landesweit.',
 	'country.history': 'Verlauf',
 
 	'about.cz-vintage.title': 'Über diese Kennzeichen',
@@ -121,10 +123,12 @@ export const de: Messages = {
 	'nationwideType.sk-personalized': 'Wunschkennzeichen',
 	'nationwideType.ev': 'Elektro',
 	'nationwideType.cz-personalized': 'Wunschkennzeichen',
+	'nationwideType.al-2011': 'Aktuell (seit 2011)',
 
 	'format.sk-district': 'Bezirkskennzeichen',
 	'format.sk-district-special': 'Sonder- / Wunschkennzeichen',
 	'format.sk-2023': 'Kennzeichen seit 2023',
+	'format.al-2011': 'Kennzeichen seit 2011',
 	'format.sk-personalized': 'Wunschkennzeichen',
 	'format.ev': 'Elektrofahrzeug',
 	'format.cz-standard': 'Standardkennzeichen',
@@ -148,6 +152,7 @@ export const de: Messages = {
 	'format.gr-standard': 'Standardkennzeichen',
 	'format.xk-standard': 'Standardkennzeichen',
 	'format.ch-standard': 'Standardkennzeichen',
+	'format.al-district': 'Kennzeichen 1993–2011',
 	'format.by-standard': 'Standardkennzeichen',
 	'format.ie-standard': 'Standardkennzeichen',
 	'format.mk-standard': 'Standardkennzeichen',
@@ -331,6 +336,7 @@ export const de: Messages = {
 	'collection.rs': 'Serbien',
 	'collection.gr': 'Griechenland',
 	'collection.ch': 'Schweiz',
+	'collection.al': 'Albanien',
 	'collection.by': 'Belarus',
 	'collection.ie': 'Irland',
 	'collection.mk': 'Nordmazedonien',

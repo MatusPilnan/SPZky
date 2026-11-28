@@ -429,8 +429,8 @@ try {
 		cards.map((c) => c.split(' ').slice(0, 2).join(' ')).join(', ')
 	);
 	const tiles = await tileLabels();
-	// Countries without plates follow alphabetically: Austria is the 3rd card, Belarus the 1st tile.
-	check('home: the other countries as tiles', tiles.length >= 8 && tiles[0] === 'Belarus: 0 of 8 found', tiles.join(', '));
+	// Countries without plates follow alphabetically: Albania is the 3rd card, Austria the 1st tile.
+	check('home: the other countries as tiles', tiles.length >= 8 && tiles[0] === 'Austria: 0 of 106 found', tiles.join(', '));
 	// Tiles are square; flag and percentage sit centred inside the donut's hole.
 	const tileShape = await page.$$eval('[data-testid=collection-tile]', (els) =>
 		els.map((t) => {
@@ -519,7 +519,7 @@ try {
 	check('home: tapping a country on the map opens its collection', openedAt);
 	await page.goto(`${APP}/`, { waitUntil: 'networkidle0' });
 
-	// Settings: alphabetical order, no large cards → every country is a tile, Austria first.
+	// Settings: alphabetical order, no large cards → every country is a tile, Albania first.
 	await page.goto(`${APP}/settings`, { waitUntil: 'networkidle0' });
 	const setHome = async (order, full) => {
 		await page.select('[data-testid=home-order]', order);
@@ -538,7 +538,7 @@ try {
 	const alphaTiles = await tileLabels();
 	check(
 		'home settings: alphabetical, all as tiles',
-		(await fullCards()).length === 0 && alphaTiles[0]?.startsWith('Austria') && alphaTiles.length === tiles.length + 3,
+		(await fullCards()).length === 0 && alphaTiles[0]?.startsWith('Albania') && alphaTiles.length === tiles.length + 3,
 		alphaTiles.slice(0, 3).join(', ')
 	);
 	check('home: bonus section stays open (remembered)', await bonusOpen());
@@ -795,6 +795,12 @@ try {
 	check('rare code explains why in its detail sheet', rareNote.includes('Zlín') && rareNote.includes('ZL'), rareNote);
 	await shot('11d-rare-note');
 	await page.keyboard.press('Escape');
+	// Countries whose current plates have no region explain where the codes come from.
+	await page.goto(`${APP}/country?id=al`, { waitUntil: 'networkidle0' });
+	const regionalUntil = await page
+		.waitForSelector('[data-testid=regional-until]', { timeout: 3000 })
+		.then((e) => e.evaluate((n) => n.textContent.trim()), () => '');
+	check('old-plate collection explains that newer plates have no region', regionalUntil.includes('2011'), regionalUntil);
 
 	// Back stack: Home at the bottom, bottom-bar screens replace each other, detail screens
 	// on top of where they were opened, Home tab jumps back. (System back = history.back().)

@@ -114,7 +114,8 @@ git push --follow-tags        # pushes the commit and the tag → release workfl
   State Enterprise "Kartographia", CC BY 3.0 IGO; French departments © IGN, Licence Ouverte
   Etalab 2.0; Bulgarian provinces public domain; Romanian counties © World Bank, CC BY 4.0;
   Greek regions and North Macedonian municipalities © EuroGeographics, CC BY 4.0;
-  Belarusian regions © geoBoundaries/CIESIN, CC BY 3.0; Swiss cantons © swisstopo (open
+  Belarusian regions © geoBoundaries/CIESIN, CC BY 3.0; Albanian districts © geoBoundaries
+  (Wikimedia Commons), CC BY 2.5; Swiss cantons © swisstopo (open
   government data, attribution);
   Serbian municipalities © OpenStreetMap contributors, ODbL 1.0 (the generated
   `src/lib/geo/maps/rs-municipalities.ts` is shared under the same licence); Slovenian

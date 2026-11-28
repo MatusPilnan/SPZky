@@ -174,6 +174,16 @@ checklist "Region data" in `CLAUDE.md` for every country added later.
   guards), diplomatic. Pre-2004 plates (region in the series letters) are still used:
   possible bonus collection. Trucks look like Polish/Slovenian plates: GPS decides. Map: 6
   regions + Minsk city. Sources: ru.wikipedia, en.wikipedia, BelTA (checked 2026-11-28).
+- **Albania** (2026-11-28): current plates (`AB 123 CD`, since Feb 2011) show no region, so
+  the collection is the **36 district codes of the 1993–2011 plates** (`TR 1234 A`, still
+  valid; owner's choice for such countries). `regionalUntil: 2011` on the collection shows a
+  note on the country page. Current plates are the nationwide type `al-2011`, but every such
+  plate is also a Slovak plate (district or 2023 series), so it's **fallback-only**
+  (`FALLBACK_ONLY` in detect.ts: offered only when nothing else matches) and otherwise
+  picked by hand. Left out: diplomatic (CD; TR + digits), police (MB), army (MM), PRK,
+  PROV, Z series. Map: the 36 old districts (geoBoundaries ADM2, CC BY 2.5; a Korçë shape
+  labelled "Kuçovë" is renamed by location). Sources: en.wikipedia, openvan.camp (checked
+  2026-11-28); no Albanian-language list reachable.
 - **Kosovo** (phase 9, 2026-11-16, owner's decision: own collection): **7** district codes
   01–07 (RKS plates since Dec 2010, `01 234-AB`, numbers from 101), band code RKS, country
   code XK (user-assigned; Natural Earth has no numeric code, so `build-borders.mjs` also
@@ -346,6 +356,7 @@ raw, loaded on demand and precached for offline use):
 | RO | 41 counties + Bucharest | gbOpen ROU ADM1: World Bank, 2017 | CC BY 4.0 |
 | GR | 13 regions + Mount Athos (alias of Central Macedonia), prefecture codes grouped by region | gbOpen GRC ADM2: EuroGeoGraphics | CC BY 4.0 |
 | CH | 26 cantons | gbOpen CHE ADM1: swisstopo, 2022 | swisstopo open government data (free use, attribution) |
+| AL | 36 districts (1993–2015 units) | gbOpen ALB ADM2: geoBoundaries (Wikimedia Commons), 2021 | CC BY 2.5 |
 | BY | 6 regions + Minsk city | gbOpen BLR ADM1: geoBoundaries/CIESIN, 2005 | CC BY 3.0 |
 | IE | 29 areas: counties before 2014 (Limerick, Waterford, Tipperary split; Dublin, Cork, Galway merged) | Natural Earth 1:10m admin-1, v5.1.2 | Public domain |
 | MK | 84 municipalities grouped into 34 registration areas | gbOpen MKD ADM2: EuroGeographics, 2016 | CC BY 4.0 |

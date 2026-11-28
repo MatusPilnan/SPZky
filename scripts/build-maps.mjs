@@ -194,6 +194,18 @@ const MAPS = [
 		license: 'swisstopo OGD (attribution)'
 	},
 	{
+		// The 36 districts of the 1993–2011 plates (al.ts). The source labels one Korçë shape
+		// "Kuçovë" (Kuçovë itself is there too) and splits Vlorë in two (dissolved).
+		file: 'al-districts',
+		url: `${RELEASE}/gbOpen/ALB/ADM2/geoBoundaries-ALB-ADM2_simplified.geojson`,
+		nameAt: [{ from: 'Kuçovë', point: [20.78, 40.62], to: 'Korçë' }],
+		dissolve: true,
+		simplify: '10%',
+		center: [20.0, 41.1],
+		attribution: '© geoBoundaries (Wikimedia Commons)',
+		license: 'CC BY 2.5'
+	},
+	{
 		// 6 regions + Minsk city = the region digits 1–7 (8 is Minsk city too).
 		file: 'by-regions',
 		url: `${RELEASE}/gbOpen/BLR/ADM1/geoBoundaries-BLR-ADM1_simplified.geojson`,

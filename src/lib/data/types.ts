@@ -45,13 +45,14 @@ export type CollectionId =
 	| 'me'
 	| 'mk'
 	| 'ie'
-	| 'by';
+	| 'by'
+	| 'al';
 
 /** ISO 3166-1 alpha-2 codes of the supported countries (XK = Kosovo, user-assigned code). */
-export type CountryCode = 'SK' | 'CZ' | 'AT' | 'PL' | 'DE' | 'UA' | 'FR' | 'BG' | 'RO' | 'SI' | 'RS' | 'GR' | 'XK' | 'CH' | 'HR' | 'ME' | 'MK' | 'IE' | 'BY';
+export type CountryCode = 'SK' | 'CZ' | 'AT' | 'PL' | 'DE' | 'UA' | 'FR' | 'BG' | 'RO' | 'SI' | 'RS' | 'GR' | 'XK' | 'CH' | 'HR' | 'ME' | 'MK' | 'IE' | 'BY' | 'AL';
 
 /** Collections that have a nationwide subcollection (plates without a region). */
-export type NationwideCollectionId = 'sk' | 'cz' | 'bg';
+export type NationwideCollectionId = 'sk' | 'cz' | 'bg' | 'al';
 
 export interface CollectionDef {
 	id: CollectionId;
@@ -79,4 +80,9 @@ export interface CollectionDef {
 	 * "1[B]2 3456", "AB-123-CD [75]". Shown on the collection's page (`examplePlate`).
 	 */
 	example: string;
+	/**
+	 * Year since which new plates show no region (e.g. Albania 2011): the codes are from the
+	 * older plates still on the road; the country page says so.
+	 */
+	regionalUntil?: number;
 }

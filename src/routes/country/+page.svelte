@@ -109,6 +109,11 @@
 				/>
 				<span class="muted">{t('country.example')}</span>
 			</div>
+			{#if collection.regionalUntil}
+				<p class="muted regional-until" data-testid="regional-until">
+					{t('country.regionalUntil', { year: collection.regionalUntil })}
+				</p>
+			{/if}
 			<ProgressBar value={progress.ratio} label={t('progress.label', { name, found: progress.found, total: progress.total })} />
 			<div class="sub">
 				<strong>{t('progress.found', { found: progress.found, total: progress.total })}</strong>
@@ -300,6 +305,10 @@
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
+		font-size: 0.85rem;
+	}
+	.regional-until {
+		margin: 0;
 		font-size: 0.85rem;
 	}
 	.example :global(.plate) {

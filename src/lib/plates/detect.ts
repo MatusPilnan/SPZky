@@ -66,7 +66,9 @@ export type RegionFormat =
 	/** BY since 2004: region digit at the end (1234 AB-7; trucks AB 1234-7; trailers A1234 B-7). */
 	| 'by-standard'
 	/** BY electric vehicle since July 2020: E instead of the first digit (E123 AB-7). */
-	| 'by-ev';
+	| 'by-ev'
+	/** AL 1993–2011: district code + 4 digits + letter (TR 1234 A), still valid. */
+	| 'al-district';
 
 /** Recognised plate formats without a region; they go to the country's nationwide subcollection. */
 export type NationwideFormat =
@@ -77,7 +79,9 @@ export type NationwideFormat =
 	/** Electric vehicles: SK EL/EV + NNN + LL (green letters), CZ EL + NNN + LL (black letters). */
 	| 'ev'
 	/** CZ personalised: up to 8 characters with at least one digit, no G/O/Q/W. */
-	| 'cz-personalized';
+	| 'cz-personalized'
+	/** AL since 2011: AB 123 CD, no region. */
+	| 'al-2011';
 
 export type PlateFormat = RegionFormat | NationwideFormat;
 
@@ -451,6 +455,21 @@ function detectBelarusian(n: string): Detection[] {
 	return d ? [d] : [];
 }
 
+/**
+ * Albania: 1993–2011 plates with the district code (TR 1234 A), still on the road; plates
+ * since 2011 (AB 123 CD) have no region and go to the nationwide subcollection. Every such
+ * plate is also a Slovak one (district or 2023 series), so this reading is fallback-only
+ * (FALLBACK_ONLY): offered only when nothing else fits, otherwise picked by hand.
+ */
+function detectAlbanian(n: string): Detection[] {
+	const old = /^([A-Z]{2})\d{4}[A-Z]$/.exec(n);
+	if (old) {
+		const d = region('al', old[1], 'al-district', 'high');
+		return d ? [d] : [];
+	}
+	return /^[A-Z]{2}\d{3}[A-Z]{2}$/.test(n) ? [nationwide('al', 'al-2011', 'low')] : [];
+}
+
 export function detectionKey(d: Detection): string {
 	return d.type === 'region' ? `${d.collectionId}:${d.regionCode}` : `${d.collectionId}:*${d.format}`;
 }
@@ -459,14 +478,15 @@ export function detectionKey(d: Detection): string {
  * Detects country and region from a plate as typed. Returns candidates
  * ordered best-first (by confidence; regional before nationwide on a tie);
  * an empty array means the plate was not recognised. When candidates span
- * several countries, see orderByCountry().
+ * several countries, see orderByCountry(). Fallback-only formats (shapes shared by many
+ * countries, e.g. Albania's AB 123 CD) are kept only when nothing else matches.
  */
 export function detectPlate(raw: string): Detection[] {
 	const n = normalizePlate(raw);
 	if (n.length < 5) return [];
 
 	const seen = new Set<string>();
-	return [...detectSlovak(n), ...detectCzech(n), ...detectAustrian(n, raw), ...detectPolish(n), ...detectGerman(n, raw), ...detectUkrainian(n), ...detectFrench(n), ...detectBulgarian(n), ...detectRomanian(n), ...detectSlovenian(n), ...detectSerbian(n), ...detectGreek(n), ...detectKosovar(n), ...detectSwiss(n), ...detectCroatian(n), ...detectMontenegrin(n), ...detectMacedonian(n), ...detectIrish(n), ...detectBelarusian(n)]
+	const all = [...detectSlovak(n), ...detectCzech(n), ...detectAustrian(n, raw), ...detectPolish(n), ...detectGerman(n, raw), ...detectUkrainian(n), ...detectFrench(n), ...detectBulgarian(n), ...detectRomanian(n), ...detectSlovenian(n), ...detectSerbian(n), ...detectGreek(n), ...detectKosovar(n), ...detectSwiss(n), ...detectCroatian(n), ...detectMontenegrin(n), ...detectMacedonian(n), ...detectIrish(n), ...detectBelarusian(n), ...detectAlbanian(n)]
 		.filter((d) => {
 			const key = detectionKey(d);
 			if (seen.has(key)) return false;
@@ -478,7 +498,12 @@ export function detectPlate(raw: string): Detection[] {
 			if (byConfidence !== 0) return byConfidence;
 			return a.type === b.type ? 0 : a.type === 'region' ? -1 : 1;
 		});
+	const fallback = (d: Detection) => FALLBACK_ONLY.has(d.format);
+	return all.some((d) => !fallback(d)) ? all.filter((d) => !fallback(d)) : all;
 }
+
+/** Formats whose shape many countries share: offered only when nothing else matches. */
+const FALLBACK_ONLY = new Set<PlateFormat>(['al-2011']);
 
 /**
  * When the candidates belong to more than one country: regional plates of every country

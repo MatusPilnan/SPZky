@@ -364,6 +364,26 @@ describe('detectPlate: Belarus', () => {
 	});
 });
 
+describe('detectPlate: Albania', () => {
+	const al = (raw: string) =>
+		detectPlate(raw)
+			.filter((d) => d.collectionId === 'al')
+			.map((d) => (d.type === 'region' ? `${d.regionCode}:${d.format}` : `*:${d.format}`));
+
+	it('district code on 1993–2011 plates', () => {
+		expect(al('TR 1234 A')).toEqual(['TR:al-district']);
+		expect(al('VL 0001 B')).toEqual(['VL:al-district']);
+		expect(al('XX 1234 A')).toEqual([]);
+	});
+
+	it('plates since 2011 (no region) are not suggested: every one is also a Slovak plate', () => {
+		// Slovak 2023 series / Bratislava instead; Albanian ones are picked by hand (nationwide).
+		expect(al('AB 123 CD')).toEqual([]);
+		expect(al('BA 123 AB')).toEqual([]);
+		expect(detectPlate('AB 123 CD').length).toBeGreaterThan(0);
+	});
+});
+
 describe('detectPlate: Greece', () => {
 	const gr = (raw: string) =>
 		detectPlate(raw)
