@@ -256,6 +256,32 @@ describe('detectPlate: Croatia', () => {
 	});
 });
 
+describe('detectPlate: Montenegro', () => {
+	const me = (raw: string) =>
+		detectPlate(raw)
+			.filter((d) => d.collectionId === 'me')
+			.map((d) => `${(d as { regionCode: string }).regionCode}:${d.confidence}`);
+
+	it('municipality + 2 letters + 3 digits', () => {
+		expect(me('PG AB 123')).toEqual(['PG:high']);
+		expect(me('BD AA123')).toEqual(['BD:high']);
+		expect(me('PG AI 123')).toEqual([]); // I and O are never used in serials
+		expect(me('PG AB 12')).toEqual([]);
+		expect(me('XX AB 123')).toEqual([]);
+	});
+
+	it('codes with Montenegrin letters, typed with or without diacritics', () => {
+		expect(me('ŽB AB 123')).toEqual(['ŽB:high']);
+		expect(me('ZB AB 123')).toEqual(['ŽB:medium']);
+		expect(me('SN AB 123')).toEqual(['ŠN:medium']);
+	});
+
+	it('letters before digits: no clash with Croatian or Serbian plates (digits first)', () => {
+		expect(regions('PG AB 123')).toEqual(['me:PG']); // (also fits a Slovak personalised plate)
+		expect(detectPlate('BD 123-AB').some((d) => d.collectionId === 'me')).toBe(false);
+	});
+});
+
 describe('detectPlate: Greece', () => {
 	const gr = (raw: string) =>
 		detectPlate(raw)

@@ -11,7 +11,7 @@ import mapshaper from 'mapshaper';
 
 const RELEASE = 'https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData';
 
-/** @type {{ file: string, url: string, simplify: string, center: [number, number], attribution: string, license: string, rename?: Record<string, string>, disambiguateWith?: string, dissolve?: boolean, groupBy?: string, nameAt?: { from: string, point: [number, number], to: string }[] }[]} */
+/** @type {{ file: string, url: string, simplify: string, center: [number, number], attribution: string, license: string, rename?: Record<string, string>, stripSuffix?: string, disambiguateWith?: string, dissolve?: boolean, groupBy?: string, nameAt?: { from: string, point: [number, number], to: string }[] }[]} */
 const MAPS = [
 	{
 		file: 'sk-districts',
@@ -192,6 +192,18 @@ const MAPS = [
 		license: 'swisstopo OGD (attribution)'
 	},
 	{
+		// 23 municipalities of 2017; Tuzi (2018) and Zeta (2022) are still part of Podgorica
+		// there, so TZ and ZT share its area (me.ts). ODbL (share-alike): this generated file
+		// is under the same licence.
+		file: 'me-municipalities',
+		url: `${RELEASE}/gbOpen/MNE/ADM1/geoBoundaries-MNE-ADM1_simplified.geojson`,
+		simplify: '10%',
+		center: [19.3, 42.8],
+		attribution: '© OpenStreetMap contributors via geoBoundaries',
+		license: 'ODbL 1.0',
+		stripSuffix: ' Municipality'
+	},
+	{
 		// 21 counties (incl. the City of Zagreb); the 34 area codes belong to their towns'
 		// counties (hr.ts). ODbL (share-alike): this generated file is under the same licence.
 		file: 'hr-counties',
@@ -365,7 +377,8 @@ for (const m of MAPS) {
 		.map((f) => {
 			// Some sources end names with (non-breaking) spaces, e.g. "Indre-et-Loire ".
 			const raw = f.properties.shapeName.replace(/[\s ]+$/u, '');
-			return { name: m.rename?.[raw] ?? raw, d: toPath(f.geometry, project) };
+			const base = m.stripSuffix && raw.endsWith(m.stripSuffix) ? raw.slice(0, -m.stripSuffix.length) : raw;
+			return { name: m.rename?.[base] ?? base, d: toPath(f.geometry, project) };
 		})
 		.sort((a, b) => a.name.localeCompare(b.name, 'cs'));
 

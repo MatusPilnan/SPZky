@@ -17,7 +17,8 @@ export const COUNTRIES = {
 	GR: '300',
 	XK: 'Kosovo',
 	CH: '756',
-	HR: '191'
+	HR: '191',
+	ME: '499'
 };
 
 /**
