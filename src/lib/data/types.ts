@@ -40,10 +40,11 @@ export type CollectionId =
 	| 'rs'
 	| 'gr'
 	| 'xk'
-	| 'ch';
+	| 'ch'
+	| 'hr';
 
 /** ISO 3166-1 alpha-2 codes of the supported countries (XK = Kosovo, user-assigned code). */
-export type CountryCode = 'SK' | 'CZ' | 'AT' | 'PL' | 'DE' | 'UA' | 'FR' | 'BG' | 'RO' | 'SI' | 'RS' | 'GR' | 'XK' | 'CH';
+export type CountryCode = 'SK' | 'CZ' | 'AT' | 'PL' | 'DE' | 'UA' | 'FR' | 'BG' | 'RO' | 'SI' | 'RS' | 'GR' | 'XK' | 'CH' | 'HR';
 
 /** Collections that have a nationwide subcollection (plates without a region). */
 export type NationwideCollectionId = 'sk' | 'cz' | 'bg';

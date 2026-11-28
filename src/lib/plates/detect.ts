@@ -1,8 +1,7 @@
-import { countryOf, getRegion } from '../collections';
+import { countryOf, getCollection, getRegion } from '../collections';
 import { czNumericToLetter } from '../data/cz';
 import { FR_DEPARTMENT } from '../data/fr';
 import type { CollectionId, NationwideCollectionId } from '../data/types';
-import { rsRegions } from '../data/rs';
 import { foldPlate, normalizePlate } from './normalize';
 
 /** Plate formats that encode a region. */
@@ -54,7 +53,9 @@ export type RegionFormat =
 	/** XK (RKS) since 2010: district 01–07 + 3 digits from 101 + 2 letters (01 234-AB). */
 	| 'xk-standard'
 	/** CH: canton code + up to 6 digits (7 for ZH/BE from 2026): ZH 123456. */
-	| 'ch-standard';
+	| 'ch-standard'
+	/** HR since 1992: area code + 3–4 digits + 1–2 letters (ZG 123-AB, ST 1234-A). */
+	| 'hr-standard';
 
 /** Recognised plate formats without a region; they go to the country's nationwide subcollection. */
 export type NationwideFormat =
@@ -333,11 +334,38 @@ function detectKosovar(n: string): Detection[] {
 }
 
 /** Serbian codes by their diacritic-free form ("BC" → BČ, BĆ), for codes typed without Č Ć Š Ž Đ. */
-let rsByFold: Map<string, string[]> | null = null;
 function rsCodesFor(typed: string): { codes: string[]; exact: boolean } {
-	if (getRegion('rs', typed)) return { codes: [typed], exact: true };
-	rsByFold ??= rsRegions.reduce((m, r) => m.set(foldPlate(r.code), [...(m.get(foldPlate(r.code)) ?? []), r.code]), new Map<string, string[]>());
-	return { codes: rsByFold.get(foldPlate(typed)) ?? [], exact: false };
+	return codesFor('rs', typed);
+}
+
+const byFold = new Map<CollectionId, Map<string, string[]>>();
+
+/** Codes of a collection matching a typed code, also when typed without diacritics (SI for ŠI). */
+function codesFor(collectionId: CollectionId, typed: string): { codes: string[]; exact: boolean } {
+	if (getRegion(collectionId, typed)) return { codes: [typed], exact: true };
+	let folded = byFold.get(collectionId);
+	if (!folded) {
+		folded = new Map<string, string[]>();
+		for (const r of getCollection(collectionId)?.regions ?? []) {
+			const key = foldPlate(r.code);
+			folded.set(key, [...(folded.get(key) ?? []), r.code]);
+		}
+		byFold.set(collectionId, folded);
+	}
+	return { codes: folded.get(foldPlate(typed)) ?? [], exact: false };
+}
+
+/**
+ * Croatia since 1992: area code + 3–4 digits + 1–2 letters (never Q, W, X, Y). A code typed
+ * without its diacritics (SI for ŠI, ZU for ŽU) is matched at medium confidence.
+ */
+function detectCroatian(n: string): Detection[] {
+	const m = /^([A-ZČĆŠŽĐ]{2})\d{3,4}[A-PR-VZČĆŠŽĐ]{1,2}$/.exec(n);
+	if (!m) return [];
+	const { codes, exact } = codesFor('hr', m[1]);
+	return codes
+		.map((code) => region('hr', code, 'hr-standard', exact ? 'high' : 'medium'))
+		.filter((d): d is Detection => d !== null);
 }
 
 /**
@@ -369,7 +397,7 @@ export function detectPlate(raw: string): Detection[] {
 	if (n.length < 5) return [];
 
 	const seen = new Set<string>();
-	return [...detectSlovak(n), ...detectCzech(n), ...detectAustrian(n, raw), ...detectPolish(n), ...detectGerman(n, raw), ...detectUkrainian(n), ...detectFrench(n), ...detectBulgarian(n), ...detectRomanian(n), ...detectSlovenian(n), ...detectSerbian(n), ...detectGreek(n), ...detectKosovar(n), ...detectSwiss(n)]
+	return [...detectSlovak(n), ...detectCzech(n), ...detectAustrian(n, raw), ...detectPolish(n), ...detectGerman(n, raw), ...detectUkrainian(n), ...detectFrench(n), ...detectBulgarian(n), ...detectRomanian(n), ...detectSlovenian(n), ...detectSerbian(n), ...detectGreek(n), ...detectKosovar(n), ...detectSwiss(n), ...detectCroatian(n)]
 		.filter((d) => {
 			const key = detectionKey(d);
 			if (seen.has(key)) return false;

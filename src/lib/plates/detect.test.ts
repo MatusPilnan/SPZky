@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { detectPlate, isBareFrenchPlate, orderByCountry, spansCountries, type Detection } from './detect';
 
+const countries = (list: { collectionId: string }[]) => list.map((d) => d.collectionId).join(',');
+
 function regions(raw: string) {
 	return detectPlate(raw)
 		.filter((d): d is Extract<Detection, { type: 'region' }> => d.type === 'region')
@@ -219,6 +221,41 @@ describe('detectPlate: Serbia', () => {
 	});
 });
 
+describe('detectPlate: Croatia', () => {
+	const hr = (raw: string) =>
+		detectPlate(raw)
+			.filter((d) => d.collectionId === 'hr')
+			.map((d) => `${(d as { regionCode: string }).regionCode}:${d.confidence}`);
+
+	it('area + 3–4 digits + 1–2 letters', () => {
+		expect(hr('ZG 123-AB')).toEqual(['ZG:high']);
+		expect(hr('ST 1234-A')).toEqual(['ST:high']);
+		expect(hr('ZG 12-AB')).toEqual([]); // at least 3 digits
+		expect(hr('ZG 12345-A')).toEqual([]);
+		expect(hr('ZG 123-ABC')).toEqual([]);
+		expect(hr('ZG 123-QW')).toEqual([]); // Q, W, X, Y are never used
+		expect(hr('XX 123-AB')).toEqual([]); // not an area
+	});
+
+	it('codes with Croatian letters, typed with or without diacritics', () => {
+		expect(hr('ŠI 123-AB')).toEqual(['ŠI:high']);
+		expect(hr('SI 123-AB')).toEqual(['ŠI:medium']);
+		expect(hr('ZU 1234-A')).toEqual(['ŽU:medium']);
+		expect(hr('KZ 123-A')).toEqual(['KŽ:medium']);
+		expect(hr('SK 123-AB')).toEqual(['SK:high']); // Sisak, a real code itself
+	});
+
+	it('overlaps with Slovakia and Serbia: the country choice decides', () => {
+		// "BJ 123AB" is Bjelovar and Bardejov (same shape as Slovak district plates).
+		expect(countries(detectPlate('BJ 123AB'))).toContain('hr');
+		expect(countries(detectPlate('BJ 123AB'))).toContain('sk');
+		expect(orderByCountry(detectPlate('BJ 123AB'), ['HR'])[0]).toMatchObject({ collectionId: 'hr', regionCode: 'BJ' });
+		expect(orderByCountry(detectPlate('BJ 123AB'), ['SK'])[0]).toMatchObject({ collectionId: 'sk', regionCode: 'BJ' });
+		// "ŠI" also exists in Serbia (Šid).
+		expect(orderByCountry(detectPlate('ŠI 123-AB'), ['HR'])[0]).toMatchObject({ collectionId: 'hr', regionCode: 'ŠI' });
+	});
+});
+
 describe('detectPlate: Greece', () => {
 	const gr = (raw: string) =>
 		detectPlate(raw)
@@ -432,7 +469,6 @@ describe('detectPlate: general', () => {
 
 describe('orderByCountry', () => {
 	const el = detectPlate('EL-123AB'); // [sk, cz]
-	const countries = (list: { collectionId: string }[]) => list.map((d) => d.collectionId).join(',');
 
 	it('puts the GPS country first, then the last used one', () => {
 		expect(countries(orderByCountry(el, ['CZ', 'SK']))).toBe('cz,sk');

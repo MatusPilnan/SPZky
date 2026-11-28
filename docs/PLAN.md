@@ -129,6 +129,16 @@ checklist "Region data" in `CLAUDE.md` for every country added later.
   majority language; Nominatim has no "local language" option). Map: 26 cantons, swisstopo
   open data (attribution). Sources: de.wikipedia "Kontrollschild (Schweiz)", en.wikipedia
   "Vehicle registration plates of Switzerland" (checked 2026-11-16).
+- **Croatia** (2026-11-28): **34** area codes, `ZG 123-AB` (3–4 digits + 1–2 letters, never
+  Q W X Y), unchanged since 1992; older plate forms stay valid (Pravilnik NN 130/2017, art.
+  55), so no bonus collection. Codes with Č Š Ž (ČK, KŽ, PŽ, ŠI, VŽ, ŽU) also match when
+  typed without diacritics (medium confidence). Left out: PS (Slatina, replaced by SL in
+  2005; not documented as still on the road), Yugoslav-era codes (KN, SI, SP, TK), police,
+  army (HV), diplomatic, export, PV/PP. Personalised plates keep the code but aren't
+  detected. Same shape as Slovak and Serbian plates (BJ, SK, ŠI…): GPS decides. Map: 21
+  counties, codes by their towns' county (DA in two, ZG = City + County). Sources:
+  Narodne novine 130/2017 (official list of areas), en.wikipedia "Vehicle registration
+  plates of Croatia" (checked 2026-11-28).
 - **Kosovo** (phase 9, 2026-11-16, owner's decision: own collection): **7** district codes
   01–07 (RKS plates since Dec 2010, `01 234-AB`, numbers from 101), band code RKS, country
   code XK (user-assigned; Natural Earth has no numeric code, so `build-borders.mjs` also
@@ -301,6 +311,7 @@ raw, loaded on demand and precached for offline use):
 | RO | 41 counties + Bucharest | gbOpen ROU ADM1: World Bank, 2017 | CC BY 4.0 |
 | GR | 13 regions + Mount Athos (alias of Central Macedonia), prefecture codes grouped by region | gbOpen GRC ADM2: EuroGeoGraphics | CC BY 4.0 |
 | CH | 26 cantons | gbOpen CHE ADM1: swisstopo, 2022 | swisstopo open government data (free use, attribution) |
+| HR | 21 counties (incl. City of Zagreb), area codes grouped by county | gbOpen HRV ADM1: OpenStreetMap, 2017 | ODbL 1.0 (share-alike: the generated `hr-counties.ts` is under the same licence) |
 | XK | 7 districts | gbOpen XKX ADM1: OpenStreetMap | CC BY-SA 2.0 (share-alike: the generated `xk-districts.ts` is under the same licence) |
 | RS | 145 municipalities, grouped into registration areas (Kosovo codes without area) | gbOpen SRB ADM2: OpenStreetMap | ODbL 1.0 (share-alike: the generated `rs-municipalities.ts` is under the same licence) |
 | UA, UA 1995–2004 | 27 regions (oblasts, Crimea, Kyiv, Sevastopol) | gbHumanitarian UKR ADM1: State Enterprise "Kartographia" via HDX, 2022 (Kyiv city renamed by location: both are "Kyivska") | CC BY 3.0 IGO |

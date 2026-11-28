@@ -192,6 +192,16 @@ const MAPS = [
 		license: 'swisstopo OGD (attribution)'
 	},
 	{
+		// 21 counties (incl. the City of Zagreb); the 34 area codes belong to their towns'
+		// counties (hr.ts). ODbL (share-alike): this generated file is under the same licence.
+		file: 'hr-counties',
+		url: `${RELEASE}/gbOpen/HRV/ADM1/geoBoundaries-HRV-ADM1_simplified.geojson`,
+		simplify: '8%',
+		center: [16.4, 44.5],
+		attribution: '© OpenStreetMap contributors via geoBoundaries',
+		license: 'ODbL 1.0'
+	},
+	{
 		// 7 districts = the 7 RKS codes. CC BY-SA (share-alike): this generated file is under
 		// the same licence.
 		file: 'xk-districts',

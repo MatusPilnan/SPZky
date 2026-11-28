@@ -118,7 +118,8 @@ git push --follow-tags        # pushes the commit and the tag → release workfl
   Serbian municipalities © OpenStreetMap contributors, ODbL 1.0 (the generated
   `src/lib/geo/maps/rs-municipalities.ts` is shared under the same licence); Slovenian
   registration areas from municipalities © OpenStreetMap contributors, ODbL 1.0
-  (`si-areas.ts` likewise); Kosovo
+  (`si-areas.ts` likewise); Croatian counties © OpenStreetMap contributors, ODbL 1.0
+  (`hr-counties.ts` likewise); Kosovo
   districts © OpenStreetMap contributors, CC BY-SA 2.0 (`xk-districts.ts` likewise). All via
   [geoBoundaries](https://www.geoboundaries.org/).
 - Country outlines and continent maps: [Natural Earth](https://www.naturalearthdata.com/), public domain.
