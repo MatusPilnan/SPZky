@@ -194,6 +194,16 @@ const MAPS = [
 		license: 'swisstopo OGD (attribution)'
 	},
 	{
+		// 35 districts and municipalities, Gagauzia and Transnistria (md.ts maps the codes).
+		file: 'md-districts',
+		url: `${RELEASE}/gbHumanitarian/MDA/ADM1/geoBoundaries-MDA-ADM1_simplified.geojson`,
+		simplify: '10%',
+		center: [28.6, 47.2],
+		attribution: '© UNHCR via geoBoundaries',
+		license: 'CC BY 3.0 IGO',
+		rename: { 'Unitate Teritoriala Autonoma Gagauzia': 'Gagauzia' }
+	},
+	{
 		// The 36 districts of the 1993–2011 plates (al.ts). The source labels one Korçë shape
 		// "Kuçovë" (Kuçovë itself is there too) and splits Vlorë in two (dissolved).
 		file: 'al-districts',

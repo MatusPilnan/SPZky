@@ -44,6 +44,8 @@ describe('countryAt', () => {
 		['Brest (next to PL)', 52.0976, 23.7341, 'BY'],
 		['Tirana', 41.3275, 19.8187, 'AL'],
 		['Gjirokastër (next to GR)', 40.0758, 20.1389, 'AL'],
+		['Chișinău', 47.0105, 28.8638, 'MD'],
+		['Tiraspol (Transnistria, part of Moldova)', 46.8403, 29.6433, 'MD'],
 		['Belgrade (not Kosovo)', 44.7866, 20.4489, 'RS'],
 		['Corte (Corsica)', 42.3061, 9.1497, 'FR'],
 		['Kyiv', 50.45, 30.523, 'UA'],

@@ -46,13 +46,14 @@ export type CollectionId =
 	| 'mk'
 	| 'ie'
 	| 'by'
-	| 'al';
+	| 'al'
+	| 'md';
 
 /** ISO 3166-1 alpha-2 codes of the supported countries (XK = Kosovo, user-assigned code). */
-export type CountryCode = 'SK' | 'CZ' | 'AT' | 'PL' | 'DE' | 'UA' | 'FR' | 'BG' | 'RO' | 'SI' | 'RS' | 'GR' | 'XK' | 'CH' | 'HR' | 'ME' | 'MK' | 'IE' | 'BY' | 'AL';
+export type CountryCode = 'SK' | 'CZ' | 'AT' | 'PL' | 'DE' | 'UA' | 'FR' | 'BG' | 'RO' | 'SI' | 'RS' | 'GR' | 'XK' | 'CH' | 'HR' | 'ME' | 'MK' | 'IE' | 'BY' | 'AL' | 'MD';
 
 /** Collections that have a nationwide subcollection (plates without a region). */
-export type NationwideCollectionId = 'sk' | 'cz' | 'bg' | 'al';
+export type NationwideCollectionId = 'sk' | 'cz' | 'bg' | 'al' | 'md';
 
 export interface CollectionDef {
 	id: CollectionId;

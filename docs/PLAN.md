@@ -184,6 +184,15 @@ checklist "Region data" in `CLAUDE.md` for every country added later.
   PROV, Z series. Map: the 36 old districts (geoBoundaries ADM2, CC BY 2.5; a Korçë shape
   labelled "Kuçovë" is renamed by location). Sources: en.wikipedia, openvan.camp (checked
   2026-11-28); no Albanian-language list reachable.
+- **Moldova** (2026-11-28): current plates (`ABC 123`, since 1 March 2015) show no region;
+  the collection is the **42 district codes of the 1992–2015 plates** (`BL AB 123`, still
+  valid and very common), `regionalUntil: 2015`; current plates are the nationwide type
+  `md-2015`. Chișinău has C and K (K since 2009). Transnistrian codes (CC GR RB SL TS) are in
+  (issued by Moldova, rarely). Left out: codes that ended by 2003 (CG CN CO VL until 1999;
+  county codes CU LP TG 1999–2003), diplomatic, state series. Map: 35 districts and
+  municipalities + Gagauzia + Transnistria (UNHCR via geoBoundaries, CC BY 3.0 IGO).
+  Sources: en.wikipedia, openvan.camp (checked 2026-11-28); no Romanian-language list
+  reachable.
 - **Kosovo** (phase 9, 2026-11-16, owner's decision: own collection): **7** district codes
   01–07 (RKS plates since Dec 2010, `01 234-AB`, numbers from 101), band code RKS, country
   code XK (user-assigned; Natural Earth has no numeric code, so `build-borders.mjs` also
@@ -356,6 +365,7 @@ raw, loaded on demand and precached for offline use):
 | RO | 41 counties + Bucharest | gbOpen ROU ADM1: World Bank, 2017 | CC BY 4.0 |
 | GR | 13 regions + Mount Athos (alias of Central Macedonia), prefecture codes grouped by region | gbOpen GRC ADM2: EuroGeoGraphics | CC BY 4.0 |
 | CH | 26 cantons | gbOpen CHE ADM1: swisstopo, 2022 | swisstopo open government data (free use, attribution) |
+| MD | 35 districts and municipalities, Gagauzia, Transnistria | gbHumanitarian MDA ADM1: UNHCR, 2022 | CC BY 3.0 IGO |
 | AL | 36 districts (1993–2015 units) | gbOpen ALB ADM2: geoBoundaries (Wikimedia Commons), 2021 | CC BY 2.5 |
 | BY | 6 regions + Minsk city | gbOpen BLR ADM1: geoBoundaries/CIESIN, 2005 | CC BY 3.0 |
 | IE | 29 areas: counties before 2014 (Limerick, Waterford, Tipperary split; Dublin, Cork, Galway merged) | Natural Earth 1:10m admin-1, v5.1.2 | Public domain |

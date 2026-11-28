@@ -384,6 +384,24 @@ describe('detectPlate: Albania', () => {
 	});
 });
 
+describe('detectPlate: Moldova', () => {
+	const md = (raw: string) =>
+		detectPlate(raw)
+			.filter((d) => d.collectionId === 'md')
+			.map((d) => (d.type === 'region' ? `${d.regionCode}:${d.format}` : `*:${d.format}`));
+
+	it('district code (1–2 letters) on 1992–2015 plates', () => {
+		expect(md('BL AB 123')).toEqual(['BL:md-district']);
+		expect(md('K AB 123')).toEqual(['K:md-district', '*:md-2015']); // also fits ABC 123
+		expect(md('XX AB 123')).toEqual([]);
+		expect(md('CU AB 123')).toEqual([]); // county code 1999–2003, left out
+	});
+
+	it('plates since 2015 are nationwide', () => {
+		expect(md('LEL 979')).toEqual(['*:md-2015']);
+	});
+});
+
 describe('detectPlate: Greece', () => {
 	const gr = (raw: string) =>
 		detectPlate(raw)
