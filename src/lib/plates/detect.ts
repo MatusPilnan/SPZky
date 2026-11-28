@@ -70,7 +70,9 @@ export type RegionFormat =
 	/** AL 1993–2011: district code + 4 digits + letter (TR 1234 A), still valid. */
 	| 'al-district'
 	/** MD 1992–2015: district code (1–2 letters) + 2 letters + 3 digits (C AB 123), still valid. */
-	| 'md-district';
+	| 'md-district'
+	/** IT until 1994: province code (Rome: ROMA) + up to 6 characters, at most one letter (MI 98A365). */
+	| 'it-province';
 
 /** Recognised plate formats without a region; they go to the country's nationwide subcollection. */
 export type NationwideFormat =
@@ -85,7 +87,9 @@ export type NationwideFormat =
 	/** AL since 2011: AB 123 CD, no region. */
 	| 'al-2011'
 	/** MD since March 2015: ABC 123, no region. */
-	| 'md-2015';
+	| 'md-2015'
+	/** IT since 1994: AB 123 CD, no province. */
+	| 'it-1994';
 
 export type PlateFormat = RegionFormat | NationwideFormat;
 
@@ -490,6 +494,20 @@ function detectMoldovan(n: string): Detection[] {
 	return out;
 }
 
+/**
+ * Italy: provincial plates until 1994, province code (Rome wrote ROMA) + up to 6 characters
+ * with at most one letter (MI 123456, Roma X74306, MI 98A365), still on the road. Plates since
+ * 1994 (AB 123 CD) have no province: nationwide, fallback-only like Albania's.
+ */
+function detectItalian(n: string): Detection[] {
+	const m = /^(ROMA|[A-Z]{2})([0-9A-Z]{1,6})$/.exec(n);
+	if (m && /\d/.test(m[2]) && m[2].replace(/\d/g, '').length <= 1) {
+		const d = region('it', m[1] === 'ROMA' ? 'RM' : m[1], 'it-province', 'high');
+		if (d) return [d];
+	}
+	return /^[A-Z]{2}\d{3}[A-Z]{2}$/.test(n) ? [nationwide('it', 'it-1994', 'low')] : [];
+}
+
 export function detectionKey(d: Detection): string {
 	return d.type === 'region' ? `${d.collectionId}:${d.regionCode}` : `${d.collectionId}:*${d.format}`;
 }
@@ -506,7 +524,7 @@ export function detectPlate(raw: string): Detection[] {
 	if (n.length < 5) return [];
 
 	const seen = new Set<string>();
-	const all = [...detectSlovak(n), ...detectCzech(n), ...detectAustrian(n, raw), ...detectPolish(n), ...detectGerman(n, raw), ...detectUkrainian(n), ...detectFrench(n), ...detectBulgarian(n), ...detectRomanian(n), ...detectSlovenian(n), ...detectSerbian(n), ...detectGreek(n), ...detectKosovar(n), ...detectSwiss(n), ...detectCroatian(n), ...detectMontenegrin(n), ...detectMacedonian(n), ...detectIrish(n), ...detectBelarusian(n), ...detectAlbanian(n), ...detectMoldovan(n)]
+	const all = [...detectSlovak(n), ...detectCzech(n), ...detectAustrian(n, raw), ...detectPolish(n), ...detectGerman(n, raw), ...detectUkrainian(n), ...detectFrench(n), ...detectBulgarian(n), ...detectRomanian(n), ...detectSlovenian(n), ...detectSerbian(n), ...detectGreek(n), ...detectKosovar(n), ...detectSwiss(n), ...detectCroatian(n), ...detectMontenegrin(n), ...detectMacedonian(n), ...detectIrish(n), ...detectBelarusian(n), ...detectAlbanian(n), ...detectMoldovan(n), ...detectItalian(n)]
 		.filter((d) => {
 			const key = detectionKey(d);
 			if (seen.has(key)) return false;
@@ -523,7 +541,7 @@ export function detectPlate(raw: string): Detection[] {
 }
 
 /** Formats whose shape many countries share: offered only when nothing else matches. */
-const FALLBACK_ONLY = new Set<PlateFormat>(['al-2011']);
+const FALLBACK_ONLY = new Set<PlateFormat>(['al-2011', 'it-1994']);
 
 /**
  * When the candidates belong to more than one country: regional plates of every country

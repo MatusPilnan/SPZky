@@ -54,6 +54,7 @@ describe('region maps', () => {
 		expect((await loadMap('gr'))!.shapes).toHaveLength(14);
 		expect((await loadMap('xk'))!.shapes).toHaveLength(7);
 		expect((await loadMap('ch'))!.shapes).toHaveLength(26);
+		expect((await loadMap('it'))!.shapes).toHaveLength(107);
 		expect((await loadMap('md'))!.shapes).toHaveLength(37);
 		expect((await loadMap('al'))!.shapes).toHaveLength(36);
 		expect((await loadMap('by'))!.shapes).toHaveLength(7);

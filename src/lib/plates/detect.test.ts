@@ -402,6 +402,32 @@ describe('detectPlate: Moldova', () => {
 	});
 });
 
+describe('detectPlate: Italy', () => {
+	const it_ = (raw: string) =>
+		detectPlate(raw)
+			.filter((d) => d.collectionId === 'it')
+			.map((d) => (d.type === 'region' ? d.regionCode : `*:${d.format}`));
+
+	it('province code on plates until 1994, Rome written in full', () => {
+		expect(it_('MI 98A365')).toEqual(['MI']);
+		expect(it_('MI 123456')).toEqual(['MI']);
+		expect(it_('Roma X74306')).toEqual(['RM']);
+		expect(it_('RM 3H4234')).toEqual(['RM']);
+		expect(it_('FO 12345')).toEqual(['FO']); // Forlì until 1999 (now FC)
+		expect(it_('MI 9AA365')).toEqual([]); // two letters
+		expect(it_('FC 12345')).toEqual([]); // only ever on the optional sticker
+	});
+
+	it('plates since 1994 are not suggested: they look like Slovak plates', () => {
+		expect(it_('AB 123 CD')).toEqual([]);
+	});
+
+	it('overlaps with Switzerland and Poland: the country choice decides', () => {
+		expect(regions('BS 12345')).toEqual(expect.arrayContaining(['ch:BS', 'it:BS']));
+		expect(orderByCountry(detectPlate('BS 12345'), ['IT'])[0]).toMatchObject({ collectionId: 'it', regionCode: 'BS' });
+	});
+});
+
 describe('detectPlate: Greece', () => {
 	const gr = (raw: string) =>
 		detectPlate(raw)
@@ -595,7 +621,8 @@ describe('detectPlate: Czech pre-2001', () => {
 	});
 
 	it('ignores codes that never existed', () => {
-		expect(regions('FI 12-34')).toEqual([]);
+		// (FI 12-34 is an Italian plate of Florence, but no Czech district.)
+		expect(regions('FI 12-34').filter((r) => r.startsWith('cz'))).toEqual([]);
 		expect(regions('QQ 12-34')).toEqual([]);
 	});
 });

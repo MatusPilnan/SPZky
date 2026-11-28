@@ -194,6 +194,22 @@ const MAPS = [
 		license: 'swisstopo OGD (attribution)'
 	},
 	{
+		// Today's 107 provinces; later ones belong to the code of the old plates (it.ts).
+		file: 'it-provinces',
+		url: `${RELEASE}/gbOpen/ITA/ADM3/geoBoundaries-ITA-ADM3_simplified.geojson`,
+		simplify: '5%',
+		center: [12.5, 42.0],
+		attribution: '© ISTAT via geoBoundaries',
+		license: 'CC BY 3.0',
+		rename: {
+			"Forli'-Cesena": 'Forlì-Cesena',
+			'Massa Carrara': 'Massa-Carrara',
+			'Monza e della Brianza': 'Monza e Brianza',
+			'Reggio di Calabria': 'Reggio Calabria',
+			"Reggio nell'Emilia": 'Reggio Emilia'
+		}
+	},
+	{
 		// 35 districts and municipalities, Gagauzia and Transnistria (md.ts maps the codes).
 		file: 'md-districts',
 		url: `${RELEASE}/gbHumanitarian/MDA/ADM1/geoBoundaries-MDA-ADM1_simplified.geojson`,

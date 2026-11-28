@@ -45,6 +45,8 @@ describe('countryAt', () => {
 		['Tirana', 41.3275, 19.8187, 'AL'],
 		['Gjirokastër (next to GR)', 40.0758, 20.1389, 'AL'],
 		['Chișinău', 47.0105, 28.8638, 'MD'],
+		['Milan', 45.4642, 9.19, 'IT'],
+		['Palermo (Sicily)', 38.1157, 13.3615, 'IT'],
 		['Tiraspol (Transnistria, part of Moldova)', 46.8403, 29.6433, 'MD'],
 		['Belgrade (not Kosovo)', 44.7866, 20.4489, 'RS'],
 		['Corte (Corsica)', 42.3061, 9.1497, 'FR'],

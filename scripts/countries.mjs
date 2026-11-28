@@ -23,7 +23,8 @@ export const COUNTRIES = {
 	IE: '372',
 	BY: '112',
 	AL: '008',
-	MD: '498'
+	MD: '498',
+	IT: '380'
 };
 
 /**

@@ -193,6 +193,18 @@ checklist "Region data" in `CLAUDE.md` for every country added later.
   municipalities + Gagauzia + Transnistria (UNHCR via geoBoundaries, CC BY 3.0 IGO).
   Sources: en.wikipedia, openvan.camp (checked 2026-11-28); no Romanian-language list
   reachable.
+- **Italy** (2026-11-28): current plates (`AB 123 CD`, since January 1994) show no province;
+  the collection is the **103 province codes of the provincial plates** (`MI 98A365`,
+  `Roma X74306`, `MI 123456`; kept plates stay valid), `regionalUntil: 1994`, plate look
+  without band (`plain`). Rome's "ROMA" is stored as RM. Includes FO and PS (Forlì, Pesaro
+  until 1999) and the 8 codes issued only in Jan–Feb 1994 (BI KR LC LO PO RN VB VV). Not
+  collected: the **optional province sticker** on post-1994 plates (owner's residence, not
+  part of the registration; DPR 495/1992 art. 260) and codes that only exist there (FC, PU,
+  BT, MB, FM, CI, VS, OG, OT, SU); pre-1951 codes. Current plates are nationwide `it-1994`,
+  fallback-only (same shape as Slovak plates). Map: today's 107 provinces (ISTAT, CC BY
+  3.0); Monza → MI, Fermo → AP, Barletta-Andria-Trani → BA and FG, Sud Sardegna → CA.
+  Sources: it.wikipedia "Sigle automobilistiche italiane" and "Targhe automobilistiche
+  italiane", en.wikipedia (checked 2026-11-28).
 - **Kosovo** (phase 9, 2026-11-16, owner's decision: own collection): **7** district codes
   01–07 (RKS plates since Dec 2010, `01 234-AB`, numbers from 101), band code RKS, country
   code XK (user-assigned; Natural Earth has no numeric code, so `build-borders.mjs` also
@@ -365,6 +377,7 @@ raw, loaded on demand and precached for offline use):
 | RO | 41 counties + Bucharest | gbOpen ROU ADM1: World Bank, 2017 | CC BY 4.0 |
 | GR | 13 regions + Mount Athos (alias of Central Macedonia), prefecture codes grouped by region | gbOpen GRC ADM2: EuroGeoGraphics | CC BY 4.0 |
 | CH | 26 cantons | gbOpen CHE ADM1: swisstopo, 2022 | swisstopo open government data (free use, attribution) |
+| IT | 107 provinces (2023); later provinces drawn under the old plates' code | gbOpen ITA ADM3: ISTAT, 2023 | CC BY 3.0 |
 | MD | 35 districts and municipalities, Gagauzia, Transnistria | gbHumanitarian MDA ADM1: UNHCR, 2022 | CC BY 3.0 IGO |
 | AL | 36 districts (1993–2015 units) | gbOpen ALB ADM2: geoBoundaries (Wikimedia Commons), 2021 | CC BY 2.5 |
 | BY | 6 regions + Minsk city | gbOpen BLR ADM1: geoBoundaries/CIESIN, 2005 | CC BY 3.0 |
