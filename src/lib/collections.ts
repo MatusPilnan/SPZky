@@ -8,6 +8,7 @@ import { plRegions } from './data/pl';
 import { plVintageRegions } from './data/pl-vintage';
 import { chRegions } from './data/ch';
 import { grRegions } from './data/gr';
+import { byRegions } from './data/by';
 import { ieRegions } from './data/ie';
 import { mkRegions } from './data/mk';
 import { meRegions } from './data/me';
@@ -80,6 +81,7 @@ export const collections: CollectionDef[] = [
 	{ id: 'me', country: 'ME', bandCode: 'MNE', flag: '🇲🇪', bonus: false, plateStyle: 'eu', regions: meRegions, nationwideTypes: [], example: '[PG] AB 123' },
 	{ id: 'mk', country: 'MK', bandCode: 'NMK', flag: '🇲🇰', bonus: false, plateStyle: 'eu', regions: mkRegions, nationwideTypes: [], example: '[SK] 1234 AB' },
 	{ id: 'ie', country: 'IE', bandCode: 'IRL', flag: '🇮🇪', bonus: false, plateStyle: 'eu', regions: ieRegions, nationwideTypes: [], example: '241-[D]-12345' },
+	{ id: 'by', country: 'BY', bandCode: 'BY', flag: '🇧🇾', bonus: false, plateStyle: 'eu', regions: byRegions, nationwideTypes: [], example: '1234 AB-[7]' },
 	{ id: 'gr', country: 'GR', bandCode: 'GR', flag: '🇬🇷', bonus: false, plateStyle: 'eu', regions: grRegions, nationwideTypes: [], example: '[NA]B-1234' },
 	{ id: 'rs', country: 'RS', bandCode: 'SRB', flag: '🇷🇸', bonus: false, plateStyle: 'eu', regions: rsRegions, nationwideTypes: [], example: '[NS] 123-AB' },
 	{ id: 'xk', country: 'XK', bandCode: 'RKS', flag: '🇽🇰', bonus: false, plateStyle: 'eu', regions: xkRegions, nationwideTypes: [], example: '[01] 234-AB' },
@@ -165,6 +167,7 @@ export function highlightOf(type: PlateFormat | null | undefined): 'ev' | 'speci
 	switch (type) {
 		case 'ev':
 		case 'de-ev':
+		case 'by-ev':
 			return 'ev';
 		case 'de-historic':
 		case 'sk-personalized':

@@ -194,6 +194,16 @@ const MAPS = [
 		license: 'swisstopo OGD (attribution)'
 	},
 	{
+		// 6 regions + Minsk city = the region digits 1–7 (8 is Minsk city too).
+		file: 'by-regions',
+		url: `${RELEASE}/gbOpen/BLR/ADM1/geoBoundaries-BLR-ADM1_simplified.geojson`,
+		simplify: '10%',
+		center: [28.0, 53.7],
+		attribution: '© geoBoundaries, CIESIN',
+		license: 'CC BY 3.0',
+		rename: { Minsk: 'Minsk Region' }
+	},
+	{
 		// Counties in their pre-2014 shape (Natural Earth; geoBoundaries has only provinces and
 		// electoral areas): Limerick, Waterford and Tipperary are still split, which matches the
 		// codes LK/L, WD/W and TN/TS of 1987–2013 plates (ie.ts). Dublin's four councils, Cork

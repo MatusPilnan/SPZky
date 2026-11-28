@@ -62,7 +62,11 @@ export type RegionFormat =
 	/** MK: area code + 4 digits (3 on 1993–2012 plates) + 2 letters (SK 1234 AB). */
 	| 'mk-standard'
 	/** IE since 1987: year + county mark + serial (12-D-12345, 241-D-12345 since 2013). */
-	| 'ie-standard';
+	| 'ie-standard'
+	/** BY since 2004: region digit at the end (1234 AB-7; trucks AB 1234-7; trailers A1234 B-7). */
+	| 'by-standard'
+	/** BY electric vehicle since July 2020: E instead of the first digit (E123 AB-7). */
+	| 'by-ev';
 
 /** Recognised plate formats without a region; they go to the country's nationwide subcollection. */
 export type NationwideFormat =
@@ -432,6 +436,21 @@ function detectIrish(n: string): Detection[] {
 	return d ? [d] : [];
 }
 
+/**
+ * Belarus since 2004: the region is the last digit (1–8). Cars 1234 AB-7, electric cars
+ * E123 AB-7, trucks and buses AB 1234-7 (electric AB E123-7), trailers A1234 B-7; letters
+ * only those alike in Cyrillic and Latin.
+ */
+function detectBelarusian(n: string): Detection[] {
+	const L = '[ABEIKMHOPCTX]';
+	const ev = new RegExp(`^(?:E\\d{3}${L}{2}|${L}{2}E\\d{3})([1-8])$`).exec(n);
+	const std = new RegExp(`^(?:\\d{4}${L}{2}|${L}{2}\\d{4}|${L}\\d{4}${L})([1-8])$`).exec(n);
+	const m = ev ?? std;
+	if (!m) return [];
+	const d = region('by', m[1], ev ? 'by-ev' : 'by-standard', 'high');
+	return d ? [d] : [];
+}
+
 export function detectionKey(d: Detection): string {
 	return d.type === 'region' ? `${d.collectionId}:${d.regionCode}` : `${d.collectionId}:*${d.format}`;
 }
@@ -447,7 +466,7 @@ export function detectPlate(raw: string): Detection[] {
 	if (n.length < 5) return [];
 
 	const seen = new Set<string>();
-	return [...detectSlovak(n), ...detectCzech(n), ...detectAustrian(n, raw), ...detectPolish(n), ...detectGerman(n, raw), ...detectUkrainian(n), ...detectFrench(n), ...detectBulgarian(n), ...detectRomanian(n), ...detectSlovenian(n), ...detectSerbian(n), ...detectGreek(n), ...detectKosovar(n), ...detectSwiss(n), ...detectCroatian(n), ...detectMontenegrin(n), ...detectMacedonian(n), ...detectIrish(n)]
+	return [...detectSlovak(n), ...detectCzech(n), ...detectAustrian(n, raw), ...detectPolish(n), ...detectGerman(n, raw), ...detectUkrainian(n), ...detectFrench(n), ...detectBulgarian(n), ...detectRomanian(n), ...detectSlovenian(n), ...detectSerbian(n), ...detectGreek(n), ...detectKosovar(n), ...detectSwiss(n), ...detectCroatian(n), ...detectMontenegrin(n), ...detectMacedonian(n), ...detectIrish(n), ...detectBelarusian(n)]
 		.filter((d) => {
 			const key = detectionKey(d);
 			if (seen.has(key)) return false;

@@ -40,6 +40,8 @@ describe('countryAt', () => {
 		['Dublin', 53.3498, -6.2603, 'IE'],
 		['Letterkenny (Donegal, beyond Northern Ireland)', 54.9558, -7.7342, 'IE'],
 		['Belfast (UK, not Ireland)', 54.5973, -5.9301, null],
+		['Minsk', 53.9006, 27.559, 'BY'],
+		['Brest (next to PL)', 52.0976, 23.7341, 'BY'],
 		['Belgrade (not Kosovo)', 44.7866, 20.4489, 'RS'],
 		['Corte (Corsica)', 42.3061, 9.1497, 'FR'],
 		['Kyiv', 50.45, 30.523, 'UA'],

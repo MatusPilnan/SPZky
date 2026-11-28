@@ -27,6 +27,7 @@ const loaders: Partial<Record<CollectionId, () => Promise<{ map: RegionMapData }
 	gr: () => import('./gr-regions'),
 	xk: () => import('./xk-districts'),
 	ch: () => import('./ch-cantons'),
+	by: () => import('./by-regions'),
 	ie: () => import('./ie-counties'),
 	mk: () => import('./mk-areas'),
 	me: () => import('./me-municipalities'),

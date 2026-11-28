@@ -429,8 +429,8 @@ try {
 		cards.map((c) => c.split(' ').slice(0, 2).join(' ')).join(', ')
 	);
 	const tiles = await tileLabels();
-	// Countries without plates follow alphabetically: Austria is the 3rd card, Bulgaria the 1st tile.
-	check('home: the other countries as tiles', tiles.length >= 8 && tiles[0] === 'Bulgaria: 0 of 30 found', tiles.join(', '));
+	// Countries without plates follow alphabetically: Austria is the 3rd card, Belarus the 1st tile.
+	check('home: the other countries as tiles', tiles.length >= 8 && tiles[0] === 'Belarus: 0 of 8 found', tiles.join(', '));
 	// Tiles are square; flag and percentage sit centred inside the donut's hole.
 	const tileShape = await page.$$eval('[data-testid=collection-tile]', (els) =>
 		els.map((t) => {

@@ -167,6 +167,13 @@ checklist "Region data" in `CLAUDE.md` for every country added later.
   `build-maps.mjs` got a `naturalEarth` source option (40 MB file cached in the temp
   folder). Sources: Revenue "registration number format", S.I. 243/2014, en.wikipedia
   (checked 2026-11-28).
+- **Belarus** (2026-11-28): **8** region digits at the end of the plate (`1234 AB-7`, trucks
+  `AB 1234-7`, trailers `A1234 B-7`, electric `E123 AB-7` since 2020 with its own format
+  `by-ev`). 7 and 8 are Minsk city (8 on transit plates since 2010–2011 and for cars since
+  2025, BelTA). Only the 12 Cyrillic/Latin look-alike letters. Left out: 0 (army, border
+  guards), diplomatic. Pre-2004 plates (region in the series letters) are still used:
+  possible bonus collection. Trucks look like Polish/Slovenian plates: GPS decides. Map: 6
+  regions + Minsk city. Sources: ru.wikipedia, en.wikipedia, BelTA (checked 2026-11-28).
 - **Kosovo** (phase 9, 2026-11-16, owner's decision: own collection): **7** district codes
   01–07 (RKS plates since Dec 2010, `01 234-AB`, numbers from 101), band code RKS, country
   code XK (user-assigned; Natural Earth has no numeric code, so `build-borders.mjs` also
@@ -339,6 +346,7 @@ raw, loaded on demand and precached for offline use):
 | RO | 41 counties + Bucharest | gbOpen ROU ADM1: World Bank, 2017 | CC BY 4.0 |
 | GR | 13 regions + Mount Athos (alias of Central Macedonia), prefecture codes grouped by region | gbOpen GRC ADM2: EuroGeoGraphics | CC BY 4.0 |
 | CH | 26 cantons | gbOpen CHE ADM1: swisstopo, 2022 | swisstopo open government data (free use, attribution) |
+| BY | 6 regions + Minsk city | gbOpen BLR ADM1: geoBoundaries/CIESIN, 2005 | CC BY 3.0 |
 | IE | 29 areas: counties before 2014 (Limerick, Waterford, Tipperary split; Dublin, Cork, Galway merged) | Natural Earth 1:10m admin-1, v5.1.2 | Public domain |
 | MK | 84 municipalities grouped into 34 registration areas | gbOpen MKD ADM2: EuroGeographics, 2016 | CC BY 4.0 |
 | ME | 23 municipalities (2017; Tuzi and Zeta still in Podgorica) | gbOpen MNE ADM1: OpenStreetMap, 2017 | ODbL 1.0 (share-alike: the generated `me-municipalities.ts` is under the same licence) |

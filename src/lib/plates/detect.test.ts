@@ -340,6 +340,30 @@ describe('detectPlate: Ireland', () => {
 	});
 });
 
+describe('detectPlate: Belarus', () => {
+	const by = (raw: string) =>
+		detectPlate(raw)
+			.filter((d) => d.collectionId === 'by')
+			.map((d) => `${(d as { regionCode: string }).regionCode}:${(d as { format: string }).format}`);
+
+	it('region digit at the end, for cars, trucks, trailers and electric vehicles', () => {
+		expect(by('1234 AB-7')).toEqual(['7:by-standard']);
+		expect(by('1234 АВ-7')).toEqual(['7:by-standard']); // typed in Cyrillic
+		expect(by('AB 1234-5')).toEqual(['5:by-standard']);
+		expect(by('A1234 B-1')).toEqual(['1:by-standard']);
+		expect(by('E123 AB-8')).toEqual(['8:by-ev']);
+		expect(by('AB E123-3')).toEqual(['3:by-ev']);
+		expect(by('1234 AB-0')).toEqual([]); // army: no region
+		expect(by('1234 AB-9')).toEqual([]);
+		expect(by('1234 AD-7')).toEqual([]); // D is not a Cyrillic look-alike
+	});
+
+	it('trucks look like Polish plates: the country choice decides', () => {
+		expect(regions('PO 12345')).toEqual(expect.arrayContaining(['by:5', 'pl:PO'])); // (and SI, SK)
+		expect(orderByCountry(detectPlate('PO 12345'), ['BY'])[0]).toMatchObject({ collectionId: 'by', regionCode: '5' });
+	});
+});
+
 describe('detectPlate: Greece', () => {
 	const gr = (raw: string) =>
 		detectPlate(raw)
