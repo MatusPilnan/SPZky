@@ -448,6 +448,27 @@ describe('detectPlate: Spain', () => {
 	});
 });
 
+describe('detectPlate: Turkey', () => {
+	const tr = (raw: string) =>
+		detectPlate(raw)
+			.filter((d) => d.collectionId === 'tr')
+			.map((d) => (d as { regionCode: string }).regionCode);
+
+	it('province number + letters + digits', () => {
+		expect(tr('34 ABC 123')).toEqual(['34']);
+		expect(tr('06 A 1234')).toEqual(['06']);
+		expect(tr('35 AB 12345')).toEqual([]); // at most six after the number
+		expect(tr('34 AQ 123')).toEqual([]); // Q is never used
+		expect(tr('82 AB 123')).toEqual([]); // there are 81 provinces
+		expect(tr('00 AB 123')).toEqual([]);
+	});
+
+	it('overlaps with Irish plates: the country choice decides', () => {
+		expect(regions('06 D 12345')).toEqual(expect.arrayContaining(['ie:D', 'tr:06']));
+		expect(orderByCountry(detectPlate('06 D 12345'), ['TR'])[0]).toMatchObject({ collectionId: 'tr', regionCode: '06' });
+	});
+});
+
 describe('detectPlate: Greece', () => {
 	const gr = (raw: string) =>
 		detectPlate(raw)
@@ -603,9 +624,11 @@ describe('detectPlate: Czechia', () => {
 	});
 
 	it('maps historic plates via the numeric region code', () => {
-		expect(first('01V 1234')).toMatchObject({ collectionId: 'cz', regionCode: 'A', format: 'cz-historic' });
-		expect(first('14V 0001')).toMatchObject({ regionCode: 'Z' });
-		expect(regions('15V 0001')).toEqual([]);
+		// (These also fit Turkish plates, 01 Adana… 15 Burdur: only the Czech readings are checked.)
+		const cz = (raw: string) => detectPlate(raw).filter((d) => d.collectionId === 'cz');
+		expect(cz('01V 1234')[0]).toMatchObject({ collectionId: 'cz', regionCode: 'A', format: 'cz-historic' });
+		expect(cz('14V 0001')[0]).toMatchObject({ regionCode: 'Z' });
+		expect(cz('15V 0001')).toEqual([]);
 	});
 
 	it('treats personalised plates as nationwide, respecting the forbidden letters', () => {

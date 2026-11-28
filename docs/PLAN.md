@@ -213,6 +213,13 @@ checklist "Region data" in `CLAUDE.md` for every country added later.
   codes, special series. Current plates are nationwide `es-2000` (consonants only, a shape
   no other country uses here, so not fallback-only). Map: 52 provinces (INE, attribution).
   Sources: es.wikipedia "Matrículas automovilísticas de España", DGT (checked 2026-11-28).
+- **Turkey** (2026-11-28): **81** province numbers `01`–`81` (`34 ABC 123`: 1 letter + 4–5
+  digits, 2 + 3–4, or 3 + 2–3; never Q W X). Renamed provinces kept their numbers (33 İçel →
+  Mersin, 46, 63), so nothing extra. Left out: police, gendarmerie, diplomatic, temporary.
+  Overlaps: Irish plates (`06 D 12345`) and Czech historic plates (`01V 1234`): GPS decides.
+  Map: 81 provinces (OpenStreetMap, CC BY-SA 2.0, share-alike); on the Europe continent map
+  only the western part is in the frame. Sources: tr.wikipedia "Türkiye il plaka kodları",
+  en.wikipedia (checked 2026-11-28).
 - **Kosovo** (phase 9, 2026-11-16, owner's decision: own collection): **7** district codes
   01–07 (RKS plates since Dec 2010, `01 234-AB`, numbers from 101), band code RKS, country
   code XK (user-assigned; Natural Earth has no numeric code, so `build-borders.mjs` also
@@ -385,6 +392,7 @@ raw, loaded on demand and precached for offline use):
 | RO | 41 counties + Bucharest | gbOpen ROU ADM1: World Bank, 2017 | CC BY 4.0 |
 | GR | 13 regions + Mount Athos (alias of Central Macedonia), prefecture codes grouped by region | gbOpen GRC ADM2: EuroGeoGraphics | CC BY 4.0 |
 | CH | 26 cantons | gbOpen CHE ADM1: swisstopo, 2022 | swisstopo open government data (free use, attribution) |
+| TR | 81 provinces | gbOpen TUR ADM1: OpenStreetMap, 2021 | CC BY-SA 2.0 (share-alike: the generated `tr-provinces.ts` is under the same licence) |
 | ES | 50 provinces + Ceuta and Melilla | gbOpen ESP ADM2: INE, 2018 | INE data licence (free use with attribution) |
 | IT | 107 provinces (2023); later provinces drawn under the old plates' code | gbOpen ITA ADM3: ISTAT, 2023 | CC BY 3.0 |
 | MD | 35 districts and municipalities, Gagauzia, Transnistria | gbHumanitarian MDA ADM1: UNHCR, 2022 | CC BY 3.0 IGO |

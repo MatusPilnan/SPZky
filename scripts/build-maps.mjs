@@ -194,6 +194,16 @@ const MAPS = [
 		license: 'swisstopo OGD (attribution)'
 	},
 	{
+		// 81 provinces = the 81 plate numbers. CC BY-SA (share-alike): this generated file is
+		// under the same licence.
+		file: 'tr-provinces',
+		url: `${RELEASE}/gbOpen/TUR/ADM1/geoBoundaries-TUR-ADM1_simplified.geojson`,
+		simplify: '5%',
+		center: [35.0, 39.0],
+		attribution: '© OpenStreetMap contributors via geoBoundaries',
+		license: 'CC BY-SA 2.0'
+	},
+	{
 		// 50 provinces + Ceuta and Melilla (es.ts maps the codes, incl. the renamed GE/OR/PM).
 		file: 'es-provinces',
 		url: `${RELEASE}/gbOpen/ESP/ADM2/geoBoundaries-ESP-ADM2_simplified.geojson`,
