@@ -6,12 +6,14 @@
 // them with mapshaper (topology-aware, so neighbours keep shared borders), projects them
 // (Lambert azimuthal equal-area) and writes compact SVG paths. Licences and attribution
 // are stored next to the data and shown in the app (Settings → Map data).
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import mapshaper from 'mapshaper';
 
 const RELEASE = 'https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData';
 
-/** @type {{ file: string, url: string, simplify: string, center: [number, number], attribution: string, license: string, rename?: Record<string, string>, stripSuffix?: string, disambiguateWith?: string, dissolve?: boolean, groupBy?: string, nameAt?: { from: string, point: [number, number], to: string }[] }[]} */
+/** @type {{ file: string, url?: string, naturalEarth?: string, simplify: string, center: [number, number], attribution: string, license: string, rename?: Record<string, string>, stripSuffix?: string, disambiguateWith?: string, dissolve?: boolean, groupBy?: string, nameAt?: { from: string, point: [number, number], to: string }[] }[]} */
 const MAPS = [
 	{
 		file: 'sk-districts',
@@ -192,6 +194,20 @@ const MAPS = [
 		license: 'swisstopo OGD (attribution)'
 	},
 	{
+		// Counties in their pre-2014 shape (Natural Earth; geoBoundaries has only provinces and
+		// electoral areas): Limerick, Waterford and Tipperary are still split, which matches the
+		// codes LK/L, WD/W and TN/TS of 1987–2013 plates (ie.ts). Dublin's four councils, Cork
+		// and Galway city and county are merged.
+		file: 'ie-counties',
+		naturalEarth: 'IE',
+		groupBy: 'scripts/data/ie-county-areas.json',
+		dissolve: true,
+		simplify: '10%',
+		center: [-8.0, 53.4],
+		attribution: 'Natural Earth',
+		license: 'Public domain'
+	},
+	{
 		// 84 municipalities grouped into the 34 registration areas (mk.ts).
 		file: 'mk-areas',
 		url: `${RELEASE}/gbOpen/MKD/ADM2/geoBoundaries-MKD-ADM2_simplified.geojson`,
@@ -352,10 +368,42 @@ function toPath(geometry, project) {
 
 mkdirSync('src/lib/geo/maps', { recursive: true });
 
+/**
+ * Natural Earth 1:10m admin-1 units (public domain), for countries geoBoundaries has no
+ * suitable level for. The 40 MB file is downloaded once into the system temp folder.
+ * Names get " City" appended for city units (Cork City next to County Cork).
+ */
+const NATURAL_EARTH_ADMIN1 =
+	'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_1_states_provinces.geojson';
+let naturalEarthCache;
+async function naturalEarthAdmin1(iso) {
+	if (!naturalEarthCache) {
+		const file = join(tmpdir(), 'spzky-ne_10m_admin_1_v5.1.2.geojson');
+		if (!existsSync(file)) {
+			const res = await fetch(NATURAL_EARTH_ADMIN1);
+			if (!res.ok) throw new Error(`${NATURAL_EARTH_ADMIN1}: HTTP ${res.status}`);
+			writeFileSync(file, await res.text());
+		}
+		naturalEarthCache = JSON.parse(readFileSync(file, 'utf-8'));
+	}
+	const features = naturalEarthCache.features
+		.filter((f) => f.properties.iso_a2 === iso)
+		.map((f) => ({
+			type: 'Feature',
+			geometry: f.geometry,
+			properties: { shapeName: f.properties.type_en === 'City' ? `${f.properties.name} City` : f.properties.name }
+		}));
+	return JSON.stringify({ type: 'FeatureCollection', features });
+}
+
 for (const m of MAPS) {
-	const res = await fetch(m.url);
-	if (!res.ok) throw new Error(`${m.url}: HTTP ${res.status}`);
-	let input = await res.text();
+	let input;
+	if (m.naturalEarth) input = await naturalEarthAdmin1(m.naturalEarth);
+	else {
+		const res = await fetch(m.url);
+		if (!res.ok) throw new Error(`${m.url}: HTTP ${res.status}`);
+		input = await res.text();
+	}
 	if (m.disambiguateWith) input = await disambiguate(input, m.disambiguateWith);
 	if (m.nameAt) input = renameAt(input, m.nameAt);
 	if (m.groupBy) input = groupBy(input, m.groupBy);

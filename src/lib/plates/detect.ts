@@ -1,6 +1,7 @@
 import { countryOf, getCollection, getRegion } from '../collections';
 import { czNumericToLetter } from '../data/cz';
 import { FR_DEPARTMENT } from '../data/fr';
+import { IE_BEFORE_2014, IE_SINCE_2014 } from '../data/ie';
 import type { CollectionId, NationwideCollectionId } from '../data/types';
 import { foldPlate, normalizePlate } from './normalize';
 
@@ -59,7 +60,9 @@ export type RegionFormat =
 	/** ME since 2008: municipality code + 2 letters + 3 digits (PG AB 123). */
 	| 'me-standard'
 	/** MK: area code + 4 digits (3 on 1993–2012 plates) + 2 letters (SK 1234 AB). */
-	| 'mk-standard';
+	| 'mk-standard'
+	/** IE since 1987: year + county mark + serial (12-D-12345, 241-D-12345 since 2013). */
+	| 'ie-standard';
 
 /** Recognised plate formats without a region; they go to the country's nationwide subcollection. */
 export type NationwideFormat =
@@ -412,6 +415,23 @@ function detectMacedonian(n: string): Detection[] {
 		.filter((d): d is Detection => d !== null);
 }
 
+/**
+ * Ireland since 1987: year (87–99, 00–12, or since 2013 year + half: 131, 132 … ) + index
+ * mark + serial of 1–6 digits. The marks of 1987–2013 (LK, TN, TS, WD) and of 2014 on (T)
+ * must fit the year.
+ */
+function detectIrish(n: string): Detection[] {
+	const m = /^(\d{2}|\d{2}[12])([A-Z]{1,2})([1-9]\d{0,5})$/.exec(n);
+	if (!m) return [];
+	const yy = Number(m[1].slice(0, 2));
+	if (m[1].length === 3 ? yy < 13 : yy > 12 && yy < 87) return [];
+	const year = m[1].length === 3 || yy < 87 ? 2000 + yy : 1900 + yy;
+	if (IE_BEFORE_2014.has(m[2]) && year > 2013) return [];
+	if (IE_SINCE_2014.has(m[2]) && year < 2014) return [];
+	const d = region('ie', m[2], 'ie-standard', 'high');
+	return d ? [d] : [];
+}
+
 export function detectionKey(d: Detection): string {
 	return d.type === 'region' ? `${d.collectionId}:${d.regionCode}` : `${d.collectionId}:*${d.format}`;
 }
@@ -427,7 +447,7 @@ export function detectPlate(raw: string): Detection[] {
 	if (n.length < 5) return [];
 
 	const seen = new Set<string>();
-	return [...detectSlovak(n), ...detectCzech(n), ...detectAustrian(n, raw), ...detectPolish(n), ...detectGerman(n, raw), ...detectUkrainian(n), ...detectFrench(n), ...detectBulgarian(n), ...detectRomanian(n), ...detectSlovenian(n), ...detectSerbian(n), ...detectGreek(n), ...detectKosovar(n), ...detectSwiss(n), ...detectCroatian(n), ...detectMontenegrin(n), ...detectMacedonian(n)]
+	return [...detectSlovak(n), ...detectCzech(n), ...detectAustrian(n, raw), ...detectPolish(n), ...detectGerman(n, raw), ...detectUkrainian(n), ...detectFrench(n), ...detectBulgarian(n), ...detectRomanian(n), ...detectSlovenian(n), ...detectSerbian(n), ...detectGreek(n), ...detectKosovar(n), ...detectSwiss(n), ...detectCroatian(n), ...detectMontenegrin(n), ...detectMacedonian(n), ...detectIrish(n)]
 		.filter((d) => {
 			const key = detectionKey(d);
 			if (seen.has(key)) return false;

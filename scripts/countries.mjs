@@ -19,7 +19,8 @@ export const COUNTRIES = {
 	CH: '756',
 	HR: '191',
 	ME: '499',
-	MK: '807'
+	MK: '807',
+	IE: '372'
 };
 
 /**

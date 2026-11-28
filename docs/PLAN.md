@@ -157,6 +157,16 @@ checklist "Region data" in `CLAUDE.md` for every country added later.
   (`scripts/data/mk-municipality-areas.json`). Sources: en.wikipedia "Vehicle registration
   plates of North Macedonia" (citing the official regulation), openvan.camp (checked
   2026-11-28); no Macedonian-language list was reachable.
+- **Ireland** (2026-11-28): **30** index marks, `241-D-12345` (year, half-year digit since
+  2013, mark, serial of up to 6 digits). Numbers stay with a vehicle for life, so the
+  1987–2013 marks LK, TN, TS, WD (merged into L, T, W on 1 Jan 2014, S.I. 243/2014) are
+  common and collected; detection checks the year (TN… only ≤ 2013, T only ≥ 2014). Left out:
+  ZZ, ZV, diplomatic, pre-1987 plates. Short serials ("12-G-34") also fit French FNI plates:
+  GPS decides. Map: counties in their **pre-2014 shape from Natural Earth** (geoBoundaries
+  has only provinces and electoral areas), so LK/L, WD/W, TN/TS have their own areas;
+  `build-maps.mjs` got a `naturalEarth` source option (40 MB file cached in the temp
+  folder). Sources: Revenue "registration number format", S.I. 243/2014, en.wikipedia
+  (checked 2026-11-28).
 - **Kosovo** (phase 9, 2026-11-16, owner's decision: own collection): **7** district codes
   01–07 (RKS plates since Dec 2010, `01 234-AB`, numbers from 101), band code RKS, country
   code XK (user-assigned; Natural Earth has no numeric code, so `build-borders.mjs` also
@@ -329,6 +339,7 @@ raw, loaded on demand and precached for offline use):
 | RO | 41 counties + Bucharest | gbOpen ROU ADM1: World Bank, 2017 | CC BY 4.0 |
 | GR | 13 regions + Mount Athos (alias of Central Macedonia), prefecture codes grouped by region | gbOpen GRC ADM2: EuroGeoGraphics | CC BY 4.0 |
 | CH | 26 cantons | gbOpen CHE ADM1: swisstopo, 2022 | swisstopo open government data (free use, attribution) |
+| IE | 29 areas: counties before 2014 (Limerick, Waterford, Tipperary split; Dublin, Cork, Galway merged) | Natural Earth 1:10m admin-1, v5.1.2 | Public domain |
 | MK | 84 municipalities grouped into 34 registration areas | gbOpen MKD ADM2: EuroGeographics, 2016 | CC BY 4.0 |
 | ME | 23 municipalities (2017; Tuzi and Zeta still in Podgorica) | gbOpen MNE ADM1: OpenStreetMap, 2017 | ODbL 1.0 (share-alike: the generated `me-municipalities.ts` is under the same licence) |
 | HR | 21 counties (incl. City of Zagreb), area codes grouped by county | gbOpen HRV ADM1: OpenStreetMap, 2017 | ODbL 1.0 (share-alike: the generated `hr-counties.ts` is under the same licence) |

@@ -122,7 +122,7 @@ git push --follow-tags        # pushes the commit and the tag → release workfl
   (`hr-counties.ts` likewise); Montenegrin municipalities © OpenStreetMap contributors,
   ODbL 1.0 (`me-municipalities.ts` likewise); Kosovo
   districts © OpenStreetMap contributors, CC BY-SA 2.0 (`xk-districts.ts` likewise). All via
-  [geoBoundaries](https://www.geoboundaries.org/).
+  [geoBoundaries](https://www.geoboundaries.org/). Irish counties: Natural Earth, public domain.
 - Country outlines and continent maps: [Natural Earth](https://www.naturalearthdata.com/), public domain.
 - Plate formats and region codes: see the sources in each file of `src/lib/data/`.
 

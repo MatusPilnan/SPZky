@@ -308,6 +308,38 @@ describe('detectPlate: North Macedonia', () => {
 	});
 });
 
+describe('detectPlate: Ireland', () => {
+	const ie = (raw: string) =>
+		detectPlate(raw)
+			.filter((d) => d.collectionId === 'ie')
+			.map((d) => (d as { regionCode: string }).regionCode);
+
+	it('year + county mark + serial', () => {
+		expect(ie('241-D-12345')).toEqual(['D']);
+		expect(ie('12-KY-1234')).toEqual(['KY']);
+		expect(ie('99 C 12')).toEqual(['C']); // ("99 C 1" is under the 5-character minimum)
+		expect(ie('132-WX-123')).toEqual(['WX']);
+		expect(ie('13-D-123')).toEqual([]); // 2013 already had 131/132
+		expect(ie('50-D-123')).toEqual([]); // no year 1950 in this system
+		expect(ie('241-D-1234567')).toEqual([]);
+		expect(ie('241-XX-123')).toEqual([]);
+	});
+
+	it('marks of 1987–2013 and of 2014 on only with a fitting year', () => {
+		expect(ie('08-TN-1234')).toEqual(['TN']);
+		expect(ie('132-LK-1234')).toEqual(['LK']);
+		expect(ie('141-TN-1234')).toEqual([]);
+		expect(ie('141-T-1234')).toEqual(['T']);
+		expect(ie('08-T-1234')).toEqual([]);
+		expect(ie('08-L-1234')).toEqual(['L']); // Limerick City then, all of Limerick now
+	});
+
+	it('short serials can also be French pre-2009 plates: the country choice decides', () => {
+		expect(countries(detectPlate('12-G-34')).split(',').sort()).toEqual(['fr', 'ie']);
+		expect(orderByCountry(detectPlate('12-G-34'), ['IE'])[0]).toMatchObject({ collectionId: 'ie', regionCode: 'G' });
+	});
+});
+
 describe('detectPlate: Greece', () => {
 	const gr = (raw: string) =>
 		detectPlate(raw)
