@@ -17,6 +17,31 @@
 	// The arc uses the exact share, so 1 of 714 still shows a sliver (the text says 0 %).
 	const arc = $derived(Math.min(100, Math.max(0, progress.ratio * 100)));
 	const done = $derived(progress.total > 0 && progress.found === progress.total);
+
+	/**
+	 * Long names ("Nordmazedonien", "Vereinigtes Königreich") are scaled down until they fit
+	 * the tile's width, again when the name (language) or the tile size changes; "…" only
+	 * below a readable minimum.
+	 */
+	let nameEl = $state<HTMLSpanElement | null>(null);
+	const MIN_PX = 8;
+	$effect(() => {
+		const el = nameEl;
+		if (!el) return;
+		void name;
+		const fit = () => {
+			el.style.fontSize = '';
+			const ratio = el.clientWidth / el.scrollWidth;
+			if (ratio < 1) {
+				const px = parseFloat(getComputedStyle(el).fontSize);
+				el.style.fontSize = `${Math.max(MIN_PX, Math.floor(px * ratio * 10) / 10)}px`;
+			}
+		};
+		fit();
+		const ro = new ResizeObserver(fit);
+		ro.observe(el.parentElement ?? el);
+		return () => ro.disconnect();
+	});
 </script>
 
 <a
@@ -26,7 +51,7 @@
 	title={name}
 	data-testid="collection-tile"
 >
-	<span class="name" aria-hidden="true">{name}</span>
+	<span class="name" aria-hidden="true" bind:this={nameEl}>{name}</span>
 	<!-- Two layers in the same cell: the donut, and the text centred on top of it. -->
 	<span class="ring" aria-hidden="true">
 		<svg class="donut" viewBox="0 0 36 36">
@@ -69,8 +94,8 @@
 		border-color: var(--accent);
 	}
 	/*
-	 * Shrinks with the tile so the longest names ("Griechenland", "Švajčiarsko") fit on
-	 * narrow phones and with wide fonts (Linux's DejaVu Sans); "…" only as a last resort.
+	 * Shrinks with the tile; names still too wide are scaled to fit by the script above
+	 * (also with wide fonts such as Linux's DejaVu Sans); "…" only as a last resort.
 	 */
 	.name {
 		overflow: hidden;
