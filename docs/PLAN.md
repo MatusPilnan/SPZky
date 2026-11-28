@@ -267,6 +267,11 @@ the Slovak 2023 series. A plate with a region is the more specific reading.
   loaded on demand). A continent outside the existing frames needs a frame there and a
   `ContinentId` + `continent.<id>` texts; the script fails if a supported country is in
   no frame.
+  Since 2026-11-28 (owner's request) a fourth level: countries where **no plate on the road
+  shows a region** (dotted, "no regional codes"; one merged path). The list and its sources
+  are `NATIONWIDE_ONLY` in `scripts/countries.mjs`: HU NL BE LU PT MT CY DK SE EE LV LT BA
+  LI MC SM AD. Strict on purpose: ES, IT, AL, MD (older regional plates still valid), NO
+  (letters by first registration office) and FI (Åland's ÅL) are not in it, IS is unconfirmed.
 - **Country screen** `/country?id=<collection>` (query param, so it is one precached shell):
   progress header, code grid with All / Found / Missing filter, nationwide section. Tapping a
   code or nationwide type opens a detail sheet (`<dialog>`) with count, first/last seen and

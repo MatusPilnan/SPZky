@@ -12,6 +12,13 @@ describe('continent maps', () => {
 			for (const x of c.countries) expect(x.d).toMatch(/^M[\d. MZ-]+Z$/);
 		}
 	});
+
+	it('draw the countries without regional codes in Europe', async () => {
+		const europe = (await loadContinents()).find((c) => c.id === 'europe')!;
+		// 17 countries in scripts/countries.mjs (NATIONWIDE_ONLY), at least one ring each.
+		expect(europe.nationwide).toMatch(/^M[\d. MZ-]+Z$/);
+		expect(europe.nationwide.split('M').length - 1).toBeGreaterThan(17);
+	});
 });
 
 describe('region maps', () => {

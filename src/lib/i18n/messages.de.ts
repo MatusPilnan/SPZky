@@ -18,6 +18,7 @@ export const de: Messages = {
 	'continent.title': 'Kontinente',
 	'continent.europe': 'Europa',
 	'continent.notTracked': 'nicht erfasst',
+	'continent.noRegions': 'ohne Regionscodes',
 	'home.bonus': 'Bonussammlungen',
 	'home.bonusStarted': '{count} begonnen',
 	'home.bonusFinished': '{count} abgeschlossen',

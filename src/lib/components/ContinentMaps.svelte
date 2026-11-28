@@ -1,7 +1,8 @@
 <script lang="ts">
 	// Home: a carousel of continent maps (only continents with a tracked country). Tracked
 	// countries are coloured by the share found in their main collection and open it on tap;
-	// other land is hatched as "not tracked".
+	// countries whose plates never show a region are dotted; other land is hatched as
+	// "not tracked".
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import type { CollectionDef } from '../collections';
@@ -54,11 +55,19 @@
 							<pattern id="hatch-{continent.id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
 								<line x1="0" y1="0" x2="0" y2="6" class="hatch-line" />
 							</pattern>
+							<pattern id="dots-{continent.id}" width="6" height="6" patternUnits="userSpaceOnUse">
+								<circle cx="3" cy="3" r="1.6" class="dot-fill" />
+							</pattern>
 						</defs>
 						<rect class="sea" width="100%" height="100%" />
 						<!-- Untracked land: a solid fill with hatching on top. -->
 						<path class="land" d={continent.land} />
 						<path class="land-hatch" d={continent.land} fill="url(#hatch-{continent.id})" />
+						<!-- Plates there never show a region, so there's nothing to collect: dotted. -->
+						{#if continent.nationwide}
+							<path class="land nationwide" d={continent.nationwide} data-testid="nationwide-only" />
+							<path class="land-hatch" d={continent.nationwide} fill="url(#dots-{continent.id})" />
+						{/if}
 						{#each continent.countries as c (c.code)}
 							{@const entry = countries.get(c.code)}
 							{#if entry}
@@ -83,6 +92,9 @@
 					</svg>
 					<div class="legend muted" aria-hidden="true">
 						<span class="scale"><span>0 %</span><span class="gradient"></span><span>100 %</span></span>
+						{#if continent.nationwide}
+							<span class="untracked"><span class="swatch dots"></span>{t('continent.noRegions')}</span>
+						{/if}
 						<span class="untracked"><span class="swatch"></span>{t('continent.notTracked')}</span>
 					</div>
 				</figure>
@@ -160,6 +172,10 @@
 		stroke: var(--border);
 		stroke-width: 2;
 	}
+	.dot-fill {
+		fill: var(--text-muted);
+		stroke: none;
+	}
 	/* Tracked but nothing found yet: a solid, outlined shape (vs hatched untracked land). */
 	.country {
 		stroke: var(--text-muted);
@@ -202,6 +218,9 @@
 		border-radius: 3px;
 		background: repeating-linear-gradient(45deg, var(--border) 0 2px, var(--surface) 2px 5px);
 		outline: 1px solid var(--border);
+	}
+	.swatch.dots {
+		background: radial-gradient(circle, var(--text-muted) 1.1px, var(--surface) 1.5px) 0 0 / 4.5px 4.5px;
 	}
 	.dots {
 		display: flex;

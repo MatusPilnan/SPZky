@@ -498,12 +498,19 @@ try {
 	const continent = await page.$$eval('[data-testid=continents] path.country', (els) => ({
 		labels: els.map((e) => e.getAttribute('aria-label')),
 		started: els.filter((e) => e.classList.contains('started')).map((e) => e.dataset.code).sort(),
-		land: !!document.querySelector('[data-testid=continents] path.land')?.getAttribute('d')
+		land: !!document.querySelector('[data-testid=continents] path.land')?.getAttribute('d'),
+		nationwide: !!document.querySelector('[data-testid=nationwide-only]')?.getAttribute('d'),
+		legend: document.querySelector('[data-testid=continents] .legend')?.textContent ?? ''
 	}));
 	check(
 		'home: Europe map with every tracked country, coloured where plates were found',
 		continent.labels.length === tiles.length + 3 && continent.labels.includes('Slovakia: 4 %') && continent.started.join() === 'CZ,SK' && continent.land,
 		`${continent.labels.length} countries, started ${continent.started.join()}`
+	);
+	check(
+		'home: countries without regional codes drawn and explained in the legend',
+		continent.nationwide && continent.legend.includes('no regional codes'),
+		continent.legend.replace(/\s+/g, ' ')
 	);
 	await page.$eval('[data-testid=continents] path[data-code=AT]', (p) => p.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 	const openedAt = await page

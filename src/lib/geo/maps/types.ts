@@ -29,6 +29,8 @@ export interface ContinentMapData {
 	viewBox: string;
 	/** Supported countries (ISO alpha-2 as in CountryCode) with their outline. */
 	countries: { code: string; d: string }[];
+	/** Countries whose plates never show a region (nothing to collect), one path. */
+	nationwide: string;
 	/** All other land in the frame (untracked), one path. */
 	land: string;
 }
