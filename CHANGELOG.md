@@ -3,6 +3,12 @@
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org/);
 entries are generated from [Conventional Commits](https://www.conventionalcommits.org/) by `npm run release`.
 
+## [0.15.1](https://github.com/MatusPilnan/SPZky/compare/v0.15.0...v0.15.1) - 2026-11-28
+
+### Bug fixes
+
+- short tile names for North Macedonia and the United Kingdom ([2244b4d](https://github.com/MatusPilnan/SPZky/commit/2244b4d68081c301dda8506857b10f170b74bb7f))
+
 ## [0.15.0](https://github.com/MatusPilnan/SPZky/compare/v0.14.1...v0.15.0) - 2026-11-28
 
 ### Features
