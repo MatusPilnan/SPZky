@@ -726,8 +726,9 @@ Open: which countries, in which order (owner to decide), and whether very large 
 
 **The rest of Europe** (owner, 2026-11-28: "start adding the rest of European countries",
 one commit per country):
-- In: Croatia (done), Montenegro, North Macedonia, Ireland, Belarus, United Kingdom,
-  Turkey.
+- Done 2026-11-28 (not released yet), one commit each: Croatia, Montenegro, North
+  Macedonia, Ireland, Belarus, Albania, Moldova, Italy, Spain, Turkey, United Kingdom (facts
+  per country under "Facts about the plate systems").
 - **Spain, Italy, Albania, Moldova** (current plates without a region, older regional plates
   still valid): the **older regional codes become the country's main collection** (owner's
   choice); current plates go to the nationwide subcollection.
