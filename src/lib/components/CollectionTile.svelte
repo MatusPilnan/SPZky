@@ -13,6 +13,9 @@
 
 	let { collection, progress }: Props = $props();
 	const name = $derived(t(`collection.${collection.id}`));
+	/** Collections whose full name is too long for a tile in some language. */
+	const SHORT_NAMES: Partial<Record<string, 'tileName.gb'>> = { gb: 'tileName.gb' };
+	const tileName = $derived(SHORT_NAMES[collection.id] ? t(SHORT_NAMES[collection.id]!) : name);
 	const pct = $derived(Math.round(progress.ratio * 100));
 	// The arc uses the exact share, so 1 of 714 still shows a sliver (the text says 0 %).
 	const arc = $derived(Math.min(100, Math.max(0, progress.ratio * 100)));
@@ -28,7 +31,7 @@
 	$effect(() => {
 		const el = nameEl;
 		if (!el) return;
-		void name;
+		void tileName;
 		const fit = () => {
 			el.style.fontSize = '';
 			const ratio = el.clientWidth / el.scrollWidth;
@@ -51,7 +54,7 @@
 	title={name}
 	data-testid="collection-tile"
 >
-	<span class="name" aria-hidden="true" bind:this={nameEl}>{name}</span>
+	<span class="name" aria-hidden="true" bind:this={nameEl}>{tileName}</span>
 	<!-- Two layers in the same cell: the donut, and the text centred on top of it. -->
 	<span class="ring" aria-hidden="true">
 		<svg class="donut" viewBox="0 0 36 36">

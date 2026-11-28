@@ -220,6 +220,15 @@ checklist "Region data" in `CLAUDE.md` for every country added later.
   Map: 81 provinces (OpenStreetMap, CC BY-SA 2.0, share-alike); on the Europe continent map
   only the western part is in the frame. Sources: tr.wikipedia "Türkiye il plaka kodları",
   en.wikipedia (checked 2026-11-28).
+- **United Kingdom** (2026-11-28): **433** memory tags of the current system (`AB51 CDE`,
+  since Sept 2001): first letter = region, second = DVLA local office (offices closed by
+  2013, tags still issued per region). Band code UK, country code GB. Left out: MN (reserved
+  for the Isle of Man, never issued), FO, FU, GW (not in the issue lists), X (export).
+  Detection checks the age identifier (02–29, 51–79). Not covered yet: Northern Ireland's
+  own system and pre-2001 prefix/suffix plates (different office codes; possible later
+  collections). **No map**: DVLA areas have no published boundaries. Sources:
+  en.wikipedia (memory tag table), webuyanycar.com (same table as DVLA INF104) (checked
+  2026-11-28).
 - **Kosovo** (phase 9, 2026-11-16, owner's decision: own collection): **7** district codes
   01–07 (RKS plates since Dec 2010, `01 234-AB`, numbers from 101), band code RKS, country
   code XK (user-assigned; Natural Earth has no numeric code, so `build-borders.mjs` also

@@ -24,8 +24,9 @@ describe('continent maps', () => {
 describe('region maps', () => {
 	const mapped = collections.filter((c) => hasMap(c.id));
 
-	it('only historic collections have no map', () => {
-		expect(collections.filter((c) => !hasMap(c.id)).map((c) => c.id).sort()).toEqual(['pl-vintage']);
+	it('only collections without published area boundaries have no map', () => {
+		// PL 1975–1998 voivodeships no longer exist; DVLA memory-tag areas were never published.
+		expect(collections.filter((c) => !hasMap(c.id)).map((c) => c.id).sort()).toEqual(['gb', 'pl-vintage']);
 	});
 
 	it.each(mapped.map((c) => [c.id, c] as const))('%s: every area has codes and every code an area', async (_, c) => {

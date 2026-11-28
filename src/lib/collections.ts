@@ -8,6 +8,7 @@ import { plRegions } from './data/pl';
 import { plVintageRegions } from './data/pl-vintage';
 import { chRegions } from './data/ch';
 import { grRegions } from './data/gr';
+import { gbRegions } from './data/gb';
 import { trRegions } from './data/tr';
 import { esRegions } from './data/es';
 import { itRegions } from './data/it';
@@ -92,6 +93,7 @@ export const collections: CollectionDef[] = [
 	{ id: 'it', country: 'IT', bandCode: 'I', flag: '🇮🇹', bonus: false, plateStyle: 'plain', regions: itRegions, nationwideTypes: ['it-1994'], example: '[MI] 98A365', regionalUntil: 1994 },
 	{ id: 'es', country: 'ES', bandCode: 'E', flag: '🇪🇸', bonus: false, plateStyle: 'plain', regions: esRegions, nationwideTypes: ['es-2000'], example: '[M]-1234-AB', regionalUntil: 2000 },
 	{ id: 'tr', country: 'TR', bandCode: 'TR', flag: '🇹🇷', bonus: false, plateStyle: 'eu', regions: trRegions, nationwideTypes: [], example: '[34] ABC 123' },
+	{ id: 'gb', country: 'GB', bandCode: 'UK', flag: '🇬🇧', bonus: false, plateStyle: 'eu', regions: gbRegions, nationwideTypes: [], example: '[AB]51 CDE' },
 	{ id: 'gr', country: 'GR', bandCode: 'GR', flag: '🇬🇷', bonus: false, plateStyle: 'eu', regions: grRegions, nationwideTypes: [], example: '[NA]B-1234' },
 	{ id: 'rs', country: 'RS', bandCode: 'SRB', flag: '🇷🇸', bonus: false, plateStyle: 'eu', regions: rsRegions, nationwideTypes: [], example: '[NS] 123-AB' },
 	{ id: 'xk', country: 'XK', bandCode: 'RKS', flag: '🇽🇰', bonus: false, plateStyle: 'eu', regions: xkRegions, nationwideTypes: [], example: '[01] 234-AB' },

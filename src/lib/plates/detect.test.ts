@@ -469,6 +469,23 @@ describe('detectPlate: Turkey', () => {
 	});
 });
 
+describe('detectPlate: United Kingdom', () => {
+	const gb = (raw: string) =>
+		detectPlate(raw)
+			.filter((d) => d.collectionId === 'gb')
+			.map((d) => (d as { regionCode: string }).regionCode);
+
+	it('memory tag + age identifier + 3 letters', () => {
+		expect(gb('AB51 CDE')).toEqual(['AB']);
+		expect(gb('LV 24 XYZ')).toEqual(['LV']);
+		expect(gb('HW73 ABC')).toEqual(['HW']); // Isle of Wight
+		expect(gb('MN24 ABC')).toEqual([]); // reserved for the Isle of Man
+		expect(gb('AB50 CDE')).toEqual([]); // no such age identifier
+		expect(gb('AB24 CDQ')).toEqual([]);
+		expect(gb('IA24 ABC')).toEqual([]); // I is no region
+	});
+});
+
 describe('detectPlate: Greece', () => {
 	const gr = (raw: string) =>
 		detectPlate(raw)

@@ -76,7 +76,9 @@ export type RegionFormat =
 	/** ES until 2000: province code + 4 digits + 1–2 letters (M-1234-AB), before 1971 + up to 6 digits. */
 	| 'es-province'
 	/** TR: province number 01–81 + 1–3 letters + 2–5 digits (34 ABC 123). */
-	| 'tr-standard';
+	| 'tr-standard'
+	/** GB since 2001: memory tag + age identifier + 3 letters (AB51 CDE). */
+	| 'gb-standard';
 
 /** Recognised plate formats without a region; they go to the country's nationwide subcollection. */
 export type NationwideFormat =
@@ -538,6 +540,17 @@ function detectTurkish(n: string): Detection[] {
 	return d ? [d] : [];
 }
 
+/**
+ * Great Britain since September 2001: memory tag (2 letters) + age identifier (02–29 for
+ * March, 51–79 for September) + 3 letters, never I or Q.
+ */
+function detectBritish(n: string): Detection[] {
+	const m = /^([A-Z]{2})(0[2-9]|[12]\d|5[1-9]|[67]\d)[A-HJ-PR-Z]{3}$/.exec(n);
+	if (!m) return [];
+	const d = region('gb', m[1], 'gb-standard', 'high');
+	return d ? [d] : [];
+}
+
 export function detectionKey(d: Detection): string {
 	return d.type === 'region' ? `${d.collectionId}:${d.regionCode}` : `${d.collectionId}:*${d.format}`;
 }
@@ -554,7 +567,7 @@ export function detectPlate(raw: string): Detection[] {
 	if (n.length < 5) return [];
 
 	const seen = new Set<string>();
-	const all = [...detectSlovak(n), ...detectCzech(n), ...detectAustrian(n, raw), ...detectPolish(n), ...detectGerman(n, raw), ...detectUkrainian(n), ...detectFrench(n), ...detectBulgarian(n), ...detectRomanian(n), ...detectSlovenian(n), ...detectSerbian(n), ...detectGreek(n), ...detectKosovar(n), ...detectSwiss(n), ...detectCroatian(n), ...detectMontenegrin(n), ...detectMacedonian(n), ...detectIrish(n), ...detectBelarusian(n), ...detectAlbanian(n), ...detectMoldovan(n), ...detectItalian(n), ...detectSpanish(n), ...detectTurkish(n)]
+	const all = [...detectSlovak(n), ...detectCzech(n), ...detectAustrian(n, raw), ...detectPolish(n), ...detectGerman(n, raw), ...detectUkrainian(n), ...detectFrench(n), ...detectBulgarian(n), ...detectRomanian(n), ...detectSlovenian(n), ...detectSerbian(n), ...detectGreek(n), ...detectKosovar(n), ...detectSwiss(n), ...detectCroatian(n), ...detectMontenegrin(n), ...detectMacedonian(n), ...detectIrish(n), ...detectBelarusian(n), ...detectAlbanian(n), ...detectMoldovan(n), ...detectItalian(n), ...detectSpanish(n), ...detectTurkish(n), ...detectBritish(n)]
 		.filter((d) => {
 			const key = detectionKey(d);
 			if (seen.has(key)) return false;
