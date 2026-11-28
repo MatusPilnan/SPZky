@@ -348,6 +348,12 @@ export const de: Messages = {
 	'collection.gr': 'Griechenland',
 	'collection.ch': 'Schweiz',
 	'collection.gb': 'Vereinigtes Königreich',
+	'collection.no-region': 'Länder ohne Regionscodes',
+	'about.no-region.title': 'Über diese Sammlung',
+	'about.no-region.what':
+		'Die Kennzeichen dieser Länder zeigen nie, woher das Auto kommt, daher zählt jedes Land einmal: Der Code ist das Länderkennzeichen auf dem Schild (NL, B, EST…).',
+	'about.no-region.how':
+		'Kennzeichen dieser Länder werden nicht automatisch erkannt: Wähle beim Hinzufügen diese Sammlung und das Land von Hand oder nutze die Schnellerfassung.',
 	'tileName.gb': 'Großbritannien',
 	'collection.tr': 'Türkei',
 	'collection.es': 'Spanien',

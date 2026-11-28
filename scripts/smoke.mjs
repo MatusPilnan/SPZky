@@ -475,17 +475,22 @@ try {
 	const bonusOpen = () => page.$eval('[data-testid=bonus]', (d) => d.open);
 	check(
 		'home: bonus collections collapsed to counts',
-		!(await bonusOpen()) && /Bonus collections 4\b/.test(bonusSummary) && bonusSummary.includes('0 started') && bonusSummary.includes('4 not started'),
+		!(await bonusOpen()) && /Bonus collections 5\b/.test(bonusSummary) && bonusSummary.includes('0 started') && bonusSummary.includes('5 not started'),
 		bonusSummary
 	);
 	await page.click('[data-testid=bonus] summary');
 	const bonusCards = await page.$$eval('[data-testid=bonus] a.collection', (els) => els.map((e) => e.innerText.replace(/\s+/g, ' ')));
 	check('home: bonus collections open on tap', (await bonusOpen()) && bonusCards.some((c) => c.includes('pre-2001') && c.includes('0 of 96 found')), bonusCards.join(' || '));
-	// Every card has a map thumbnail, except collections without a map (Poland before 2000).
+	// Every card has a map thumbnail, except collections without a map (Poland before 2000,
+	// countries without regional codes).
 	const withoutThumb = await page.$$eval('[data-testid=bonus] a.collection', (els) =>
 		els.filter((c) => !c.querySelector('svg.map')).map((c) => c.querySelector('strong')?.innerText)
 	);
-	check('home: bonus cards show map thumbnails (except Poland pre-2000)', withoutThumb.join() === 'Poland (pre-2000)', withoutThumb.join());
+	check(
+		'home: bonus cards show map thumbnails (except collections without a map)',
+		withoutThumb.join() === 'Poland (pre-2000),Countries without regional codes',
+		withoutThumb.join()
+	);
 	// The percentage never wraps ("0 %" on two lines next to a long name).
 	const wrappedPct = await page.$$eval('a.collection .pct', (els) =>
 		els.filter((e) => e.getClientRects().length > 1 || e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).lineHeight) * 1.5).map((e) => e.closest('a')?.querySelector('strong')?.textContent)
@@ -801,6 +806,19 @@ try {
 		.waitForSelector('[data-testid=regional-until]', { timeout: 3000 })
 		.then((e) => e.evaluate((n) => n.textContent.trim()), () => '');
 	check('old-plate collection explains that newer plates have no region', regionalUntil.includes('2011'), regionalUntil);
+	// Countries without regional codes: one bonus collection, a code per country, no example plate.
+	await page.goto(`${APP}/country?id=no-region`, { waitUntil: 'networkidle0' });
+	await page.waitForSelector('[data-testid=about]', { timeout: 3000 }).catch(() => {});
+	const noRegion = await page.evaluate(() => ({
+		about: !!document.querySelector('[data-testid=about]'),
+		example: !!document.querySelector('[data-testid=example-plate]'),
+		codes: [...document.querySelectorAll('.grid button .code')].map((c) => c.textContent?.trim())
+	}));
+	check(
+		'countries without regional codes: one collection, a code per country, explained',
+		noRegion.about && !noRegion.example && noRegion.codes.length === 17 && noRegion.codes.includes('NL') && noRegion.codes.includes('EST'),
+		JSON.stringify(noRegion)
+	);
 
 	// Back stack: Home at the bottom, bottom-bar screens replace each other, detail screens
 	// on top of where they were opened, Home tab jumps back. (System back = history.back().)

@@ -51,7 +51,8 @@ export type CollectionId =
 	| 'it'
 	| 'es'
 	| 'tr'
-	| 'gb';
+	| 'gb'
+	| 'no-region';
 
 /** ISO 3166-1 alpha-2 codes of the supported countries (XK = Kosovo, user-assigned code). */
 export type CountryCode = 'SK' | 'CZ' | 'AT' | 'PL' | 'DE' | 'UA' | 'FR' | 'BG' | 'RO' | 'SI' | 'RS' | 'GR' | 'XK' | 'CH' | 'HR' | 'ME' | 'MK' | 'IE' | 'BY' | 'AL' | 'MD' | 'IT' | 'ES' | 'TR' | 'GB';
@@ -61,8 +62,11 @@ export type NationwideCollectionId = 'sk' | 'cz' | 'bg' | 'al' | 'md' | 'it' | '
 
 export interface CollectionDef {
 	id: CollectionId;
-	/** ISO country code (GPS country, grouping). */
-	country: CountryCode;
+	/**
+	 * ISO country code (GPS country, grouping); null for a collection that spans countries
+	 * (the countries without regional codes).
+	 */
+	country: CountryCode | null;
 	/** Code in the plate's EU band (international vehicle code: "SK", "CZ", "A"…). */
 	bandCode: string;
 	flag: string;
@@ -83,8 +87,9 @@ export interface CollectionDef {
 	/**
 	 * A short made-up example plate with the region part in brackets: "[BA]-123AB",
 	 * "1[B]2 3456", "AB-123-CD [75]". Shown on the collection's page (`examplePlate`).
+	 * Absent where the code isn't on the plate (countries without regional codes).
 	 */
-	example: string;
+	example?: string;
 	/**
 	 * Year since which new plates show no region (e.g. Albania 2011): the codes are from the
 	 * older plates still on the road; the country page says so.

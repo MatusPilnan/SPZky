@@ -6,7 +6,7 @@ describe('continent maps', () => {
 	it('show every supported country exactly once, plus untracked land', async () => {
 		const continents = await loadContinents();
 		const codes = continents.flatMap((c) => c.countries.map((x) => x.code)).sort();
-		expect(codes).toEqual([...new Set(collections.map((c) => c.country))].sort());
+		expect(codes).toEqual([...new Set(collections.flatMap((c) => (c.country ? [c.country] : [])))].sort());
 		for (const c of continents) {
 			expect(c.land.length).toBeGreaterThan(1000);
 			for (const x of c.countries) expect(x.d).toMatch(/^M[\d. MZ-]+Z$/);
@@ -25,8 +25,9 @@ describe('region maps', () => {
 	const mapped = collections.filter((c) => hasMap(c.id));
 
 	it('only collections without published area boundaries have no map', () => {
-		// PL 1975–1998 voivodeships no longer exist; DVLA memory-tag areas were never published.
-		expect(collections.filter((c) => !hasMap(c.id)).map((c) => c.id).sort()).toEqual(['gb', 'pl-vintage']);
+		// PL 1975–1998 voivodeships no longer exist; DVLA memory-tag areas were never published;
+		// the countries without regional codes are dotted on the continent map instead.
+		expect(collections.filter((c) => !hasMap(c.id)).map((c) => c.id).sort()).toEqual(['gb', 'no-region', 'pl-vintage']);
 	});
 
 	it.each(mapped.map((c) => [c.id, c] as const))('%s: every area has codes and every code an area', async (_, c) => {

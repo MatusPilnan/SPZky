@@ -2,18 +2,38 @@ import { describe, expect, it } from 'vitest';
 import { collections, examplePlate } from '../collections';
 import { detectPlate } from '../plates/detect';
 import { czNumericToLetter } from './cz';
+import { NO_REGION_COUNTRIES } from './no-region';
 import { en, sk } from '../i18n/messages';
 
 describe('example plates', () => {
 	// The example on each collection's page must be a plate the app itself reads as that
 	// collection's region, and the highlighted part must be exactly that region code.
-	it.each(collections.map((c) => [c.id, c] as const))('%s example is detected with its marked code', (_, c) => {
-		const { text, mark } = examplePlate(c);
+	const withExample = collections.filter((c) => c.example);
+	it.each(withExample.map((c) => [c.id, c] as const))('%s example is detected with its marked code', (_, c) => {
+		const { text, mark } = examplePlate(c)!;
 		const code = text.slice(mark[0], mark[1]);
 		expect(c.regions.some((r) => r.code === code)).toBe(true);
 		expect(detectPlate(text)).toContainEqual(
 			expect.objectContaining({ type: 'region', collectionId: c.id, regionCode: code })
 		);
+	});
+
+	it('only the countries-without-regions collection has no example (its code is not on the plate)', () => {
+		expect(collections.filter((c) => !c.example).map((c) => c.id)).toEqual(['no-region']);
+	});
+});
+
+describe('countries without regional codes', () => {
+	it('match the dotted countries of the continent map (NATIONWIDE_ONLY)', async () => {
+		// A plain-JS build script: loaded by path so the type checker leaves it alone.
+		const script = '../../../scripts/countries.mjs';
+		const { NATIONWIDE_ONLY } = (await import(/* @vite-ignore */ script)) as { NATIONWIDE_ONLY: Record<string, string> };
+		expect(NO_REGION_COUNTRIES.map(([, iso]) => iso).sort()).toEqual(Object.keys(NATIONWIDE_ONLY).sort());
+	});
+
+	it('none of them has a collection of its own', () => {
+		const tracked = new Set(collections.map((c) => c.country));
+		expect(NO_REGION_COUNTRIES.filter(([, iso]) => tracked.has(iso as never))).toEqual([]);
 	});
 });
 
@@ -49,7 +69,7 @@ describe('collection data', () => {
 
 	it('has the expected sizes', () => {
 		const size = Object.fromEntries(collections.map((c) => [c.id, c.regions.length]));
-		expect(size).toEqual({ sk: 74, cz: 14, 'cz-vintage': 96, at: 106, 'at-vintage': 11, pl: 441, 'pl-vintage': 165, de: 714, ua: 107, 'ua-vintage': 105, fr: 101, bg: 30, ro: 42, si: 11, rs: 81, gr: 156, xk: 7, ch: 26, hr: 34, me: 25, mk: 34, ie: 30, by: 8, al: 36, md: 42, it: 103, es: 55, tr: 81, gb: 433 });
+		expect(size).toEqual({ sk: 74, cz: 14, 'cz-vintage': 96, at: 106, 'at-vintage': 11, pl: 441, 'pl-vintage': 165, de: 714, ua: 107, 'ua-vintage': 105, fr: 101, bg: 30, ro: 42, si: 11, rs: 81, gr: 156, xk: 7, ch: 26, hr: 34, me: 25, mk: 34, ie: 30, by: 8, al: 36, md: 42, it: 103, es: 55, tr: 81, gb: 433, 'no-region': 17 });
 	});
 
 	it('Greece: current series only, ΚΟΗ/ΚΟΚ in Thessaloniki, no non-regional series', () => {

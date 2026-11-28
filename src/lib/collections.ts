@@ -25,6 +25,7 @@ import { xkRegions } from './data/xk';
 import { siRegions } from './data/si';
 import { uaRegions, uaVintageRegions } from './data/ua';
 import { skRegions } from './data/sk';
+import { noRegionRegions } from './data/no-region';
 import type { CollectionDef, CollectionId, CountryCode, NationwideCollectionId, Region } from './data/types';
 import type { NationwideFormat, PlateFormat } from './plates/detect';
 
@@ -120,15 +121,31 @@ export const collections: CollectionDef[] = [
 		regions: plVintageRegions,
 		nationwideTypes: [],
 		example: '[KR]A 1234'
+	},
+	// Countries without regional codes: each country counts once, picked by hand.
+	{
+		id: 'no-region',
+		country: null,
+		bandCode: 'EU',
+		flag: '🌍',
+		bonus: true,
+		plateStyle: 'plain',
+		regions: noRegionRegions,
+		nationwideTypes: []
 	}
 ];
 
-/** A collection's example plate: its text and which characters are the region part. */
-export function examplePlate(collection: CollectionDef): { text: string; mark: [number, number] } {
-	const open = collection.example.indexOf('[');
-	const close = collection.example.indexOf(']');
+/**
+ * A collection's example plate: its text and which characters are the region part; null
+ * when the collection has none (countries without regional codes).
+ */
+export function examplePlate(collection: CollectionDef): { text: string; mark: [number, number] } | null {
+	const example = collection.example;
+	if (!example) return null;
+	const open = example.indexOf('[');
+	const close = example.indexOf(']');
 	return {
-		text: collection.example.replace('[', '').replace(']', ''),
+		text: example.replace('[', '').replace(']', ''),
 		mark: [open, close - 1]
 	};
 }
@@ -160,9 +177,9 @@ export function isCollectionId(id: string): id is CollectionId {
 	return byId.has(id);
 }
 
-/** Country of a collection ("cz-vintage" → "CZ"). */
+/** Country of a collection ("cz-vintage" → "CZ"); undefined for one spanning countries. */
 export function countryOf(collectionId: string): CountryCode | undefined {
-	return byId.get(collectionId)?.country;
+	return byId.get(collectionId)?.country ?? undefined;
 }
 
 /** The main (non-bonus) collection of a country; nationwide plates belong there. */

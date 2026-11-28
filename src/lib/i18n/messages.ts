@@ -348,6 +348,12 @@ export const en = {
 	'collection.gr': 'Greece',
 	'collection.ch': 'Switzerland',
 	'collection.gb': 'United Kingdom',
+	'collection.no-region': 'Countries without regional codes',
+	'about.no-region.title': 'About this collection',
+	'about.no-region.what':
+		"These countries' plates never show where the car is from, so each country counts once: the code is the country's code on the plate (NL, B, EST…).",
+	'about.no-region.how':
+		'Plates from these countries aren’t recognised automatically: when adding, choose this collection and the country by hand, or use quick entry.',
 	/** Shorter name for the small Home tiles, where the full one doesn't fit. */
 	'tileName.gb': 'United Kingdom',
 	'collection.tr': 'Turkey',
@@ -731,6 +737,12 @@ export const sk: Messages = {
 	'collection.gr': 'Grécko',
 	'collection.ch': 'Švajčiarsko',
 	'collection.gb': 'Spojené kráľovstvo',
+	'collection.no-region': 'Krajiny bez kódov regiónov',
+	'about.no-region.title': 'O tejto zbierke',
+	'about.no-region.what':
+		'ŠPZ týchto krajín nikdy neukazujú, odkiaľ auto je, takže každá krajina sa ráta raz: kód je kód krajiny na ŠPZ (NL, B, EST…).',
+	'about.no-region.how':
+		'ŠPZ z týchto krajín sa nerozpoznávajú automaticky: pri pridávaní vyber túto zbierku a krajinu ručne, alebo použi rýchly zápis.',
 	'tileName.gb': 'Veľká Británia',
 	'collection.tr': 'Turecko',
 	'collection.es': 'Španielsko',

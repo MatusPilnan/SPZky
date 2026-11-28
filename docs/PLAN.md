@@ -738,6 +738,24 @@ one commit per country):
 - Countries without any regional plate are dotted on the continent map (`NATIONWIDE_ONLY`
   in `scripts/countries.mjs`).
 
+**Countries without regional codes** (owner, 2026-11-28, asked about the Baltics and
+Benelux): HU NL BE LU PT MT CY DK SE EE LV LT BA LI MC SM AD have nothing to collect per
+region. Chosen for now (**option 2**): one bonus collection `no-region` ("Countries without
+regional codes"), **each country counts once**, code = the international code on the plate
+(NL, B, EST…), names in the local language (`src/lib/data/no-region.ts`; a test keeps it
+equal to `NATIONWIDE_ONLY`). No plate detection: the country is picked by hand (manual
+choice for unrecognised plates, or quick entry); the country page explains that. The
+collection has `country: null` (it spans countries) and no `example` (the code isn't on
+the plate as a region), and no map (the continent map already shows these countries
+dotted).
+- **Possible later update (option 1):** a collection per country with only nationwide types
+  (standard plate plus the special series that look different: Dutch yellow/blue, Belgian
+  personalised, electric…), so spotting one counts for that country and colours it on the
+  continent map. Needs Home cards, tiles and the continent map to handle collections with
+  zero regions (progress from nationwide types instead of codes), detection per country
+  (shapes overlap a lot: e.g. Lithuanian `ABC 123` vs. Moldovan `ABC 123`), and a migration
+  of `no-region` sightings to the new collections (Dexie upgrade + export format note).
+
 ## Special series — phase 10 (planned 2026-11-16, not started)
 
 Goal: collect plates of special series that are not regional and not covered by the

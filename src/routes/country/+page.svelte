@@ -98,17 +98,19 @@
 		{@const example = examplePlate(collection)}
 		<header class="card stack tight">
 			<h1><span aria-hidden="true">{collection.flag}</span> {name}</h1>
-			<!-- Made-up plate showing where the region code is (data: collections.ts). -->
-			<div class="example" data-testid="example-plate">
-				<PlateBadge
-					text={example.text}
-					country={collection.bandCode}
-					mark={example.mark}
-					plain={isBandless(collection.id, null)}
-					dark={isDarkPlate(collection.id, null)}
-				/>
-				<span class="muted">{t('country.example')}</span>
-			</div>
+			{#if example}
+				<!-- Made-up plate showing where the region code is (data: collections.ts). -->
+				<div class="example" data-testid="example-plate">
+					<PlateBadge
+						text={example.text}
+						country={collection.bandCode}
+						mark={example.mark}
+						plain={isBandless(collection.id, null)}
+						dark={isDarkPlate(collection.id, null)}
+					/>
+					<span class="muted">{t('country.example')}</span>
+				</div>
+			{/if}
 			{#if collection.regionalUntil}
 				<p class="muted regional-until" data-testid="regional-until">
 					{t('country.regionalUntil', { year: collection.regionalUntil })}
@@ -152,6 +154,13 @@
 				<p>{t('about.pl-vintage.what')}</p>
 				<p>{t('about.pl-vintage.valid')}</p>
 				<p class="muted">{t('about.pl-vintage.map')}</p>
+			</section>
+		{:else if collection.id === 'no-region'}
+			<!-- Facts: src/lib/data/no-region.ts and NATIONWIDE_ONLY in scripts/countries.mjs -->
+			<section class="card about" data-testid="about">
+				<h2>{t('about.no-region.title')}</h2>
+				<p>{t('about.no-region.what')}</p>
+				<p class="muted">{t('about.no-region.how')}</p>
 			</section>
 		{/if}
 
