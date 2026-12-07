@@ -777,7 +777,7 @@ Questions to decide before building:
 - **Privacy/sensitivity:** diplomatic and military plates are public on the road, but the
   app shouldn't present who a plate belongs to beyond the series type.
 
-## Plate scanner (OCR) — phase 11 (explored 2026-11-19, not started)
+## Plate scanner (OCR) — phase 11 (explored 2026-11-19, spike built 2026-12-06)
 
 Goal: read a plate with the camera instead of typing it. **Recognition must always run on
 the device** (owner's requirement): no cloud OCR, no CDN at run time.
@@ -821,6 +821,44 @@ Options looked at (2026-11-19):
 - Camera via `getUserMedia` (HTTPS on Pages is enough).
 - Reported accuracy of the older models ~93 % per whole plate: good as a suggestion, not
   for saving automatically.
+
+### Spike (step 1, built 2026-12-06, waiting for the owner's phone test)
+
+- **Page:** `/lab/scanner`, **dev server only**. `npm run lab:models` downloads the models
+  into `.ocr-models/` (gitignored); the `labFiles` plugin in `vite.config.ts` serves them
+  and onnxruntime-web's WASM at `<base>/lab/…` during `vite dev` only. The page imports the
+  runtime behind `import.meta.env.DEV`, so production builds contain neither (checked: no
+  `.wasm`, `build/` stays ~2.3 MB); there the page only says "development server only".
+  `onnxruntime-web` is a devDependency for now.
+- **What it does:** pick or take photos (several at once), drag a box around the plate,
+  read with **both** `cct-xs-v2` and `cct-s-v2`, show the text (unsure characters < 80 %
+  marked), the country guess, first and warm time per read, and what `detectPlate` makes of
+  the text. Type the real plate and save: a results table per model (exact plates,
+  character accuracy, detected by the app, median ms), kept in localStorage; "Copy all
+  results" (with the user agent) for reporting back. Code: `src/lib/scanner/`
+  (models, pure `ocr.ts` with tests, `runtime.ts`).
+- **On the phone:** `npm run dev -- --host`, open `http://<PC's LAN IP>:5173/lab/scanner`.
+  Photos via the file picker work over plain http; the clipboard doesn't, so the page then
+  shows the results in a text box instead.
+- **Facts found while building:**
+  - Real sizes are smaller than noted above: `cct_xs_v2_global.onnx` 3.3 MB,
+    `cct_s_v2_global.onnx` 5.3 MB (`cct_xs_v1` 2.1 MB). Both v2 models: input `uint8`
+    `[N, 64, 128, 3]` (stretched, no letterbox, the model normalises itself), outputs
+    `plate [N, 10, 37]` and `region [N, 66]` (probabilities).
+  - `european_mobile_vit_v2_ocr.onnx` (5.0 MB, 140×70 grayscale) **doesn't load** in
+    onnxruntime-web 1.31 ("Can't merge shape info … Inferred=8 Declared=9"); dropped.
+  - Synthetic plates on a desktop (headless Chromium, single thread): xs ≈ 25 ms and s ≈
+    150 ms per read after the first; both read all 6 test plates. Says nothing about real
+    photos yet; that's what the phone test is for.
+  - **The OCR drops separators** (spaces, hyphens): German `B-AB 1234` comes back as
+    `BAB1234`, which `detectPlate` can't split (offers B and BA). For the MVP, plates whose
+    format depends on the separator (DE, some AT) need the user to confirm the code, or a
+    gap heuristic from the character positions.
+  - The country guess is often "Unknown" or wrong on synthetic plates (no EU band text);
+    to be judged on real photos before using it for step 4.
+- **Next (owner):** photograph 20–30 real plates (SK, CZ, AT, DE, HU… in daylight, at
+  night, at an angle), run them through the page and decide: go on to the MVP or not, and
+  with which model.
 
 ## Fixes after v0.7.0 (planned and done 2026-11-16)
 
@@ -880,7 +918,7 @@ All seven done; how they were solved is noted per item.
 | 8   | Vintage CZ polish: plate look without the EU band, "About these plates" (see above)      | ✅ done (v0.9.0)          |
 | 9   | More countries, one per release, via the region-data checklist (see "More countries")    | ✅ done (v0.10.0–v0.12.0) |
 | 10  | Special series: diplomatic, military, trade/test… (see "Special series")                 | planned                   |
-| 11  | Plate scanner: on-device OCR with plate-specific ONNX models (see "Plate scanner")         | explored, not started     |
+| 11  | Plate scanner: on-device OCR with plate-specific ONNX models (see "Plate scanner")         | spike built (`/lab/scanner`, dev only), waiting for phone test |
 
 Deploy comes before the remaining features so the app can be installed and tested on a phone
 over HTTPS (needed for the service worker, install prompt and GPS) from then on.

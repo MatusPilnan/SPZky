@@ -38,6 +38,7 @@ fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression
 | `npm run check`   | Type-check (svelte-check)                                     |
 | `npm test`        | Unit tests (Vitest, IndexedDB via fake-indexeddb)             |
 | `npm run smoke`   | Build + browser smoke test in headless Edge/Chrome (`BROWSER_PATH` to override; `BASE_PATH=/SPZky` to test the Pages sub-path) |
+| `npm run lab:models` | Download the plate OCR models for the scanner spike at `/lab/scanner` (dev server only) |
 | `npm run icons`   | Regenerate PWA icons from `static/favicon.svg`                |
 | `npm run db:start` / `db:stop` | Start / stop the local Supabase stack (needs Docker Desktop running) |
 | `npm run db:reset` | Recreate the local database from `supabase/migrations`       |

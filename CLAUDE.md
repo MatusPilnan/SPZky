@@ -25,9 +25,13 @@ Setup and scripts for humans: [README.md](README.md).
 
   The UTF-8 line matters because the user profile path has non-ASCII characters and
   PowerShell 5.1 would garble fnm's output.
+- On the owner's **Linux** PC there is no system Node: fnm lives in `~/.local/share/fnm`
+  (installed 2026-12-06 without shell setup). Prefix commands with
+  `export PATH="$HOME/.local/share/fnm:$PATH" && eval "$(fnm env)" && fnm use >/dev/null &&`.
+  No Edge/Chrome there: run the smoke test with `BROWSER_PATH=/opt/brave.com/brave/brave`.
 - Don't leave a shell `cd`'d inside `build/`: Windows locks the folder and the next build fails
   with EBUSY.
-- Git on that PC is old (2.17): no `git stash push <path>`, no `git init -b`.
+- Git on the Windows PC is old (2.17): no `git stash push <path>`, no `git init -b`.
 - Commit message files: write them **without a BOM**. PowerShell 5.1 `Set-Content -Encoding
   UTF8` adds one, which ends up at the start of the subject and breaks the Conventional
   Commit parsing for CHANGELOG.md. Use the Write tool, `-Encoding ASCII`, or
@@ -198,6 +202,9 @@ src/lib/changelog.ts  CHANGELOG.md → changelog.json (built by vite.config.ts, 
 src/lib/i18n/         typed sk/en messages (messages.ts) + de (messages.de.ts, same keys), plural-aware
                       formatter, reactive locale with "System default" (locale.ts: systemLocale)
 src/lib/*.svelte.ts   prefs (localStorage), location tracker, toasts
+src/lib/scanner/      plate OCR spike (phase 11): models, ocr.ts (pure: input/decode/vote), runtime.ts
+                      (onnxruntime-web; import only behind import.meta.env.DEV); page /lab/scanner,
+                      models from npm run lab:models into .ocr-models/, served by labFiles in vite.config.ts
 src/lib/components/   PlateInput, PlateBadge, RegionGrid (filterable), CollectionTile (Home donut tile),
                       ContinentMaps (Home carousel of continent maps), NationwidePicker, TypeChip,
                       SightingList, ProgressBar, RegionMap, Switch, CollectionSwitch, Toasts,
