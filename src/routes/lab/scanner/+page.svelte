@@ -93,16 +93,45 @@
 		void showPhoto(0);
 	}
 
+	/** A photo is being decoded (large phone photos take a moment). */
+	let opening = $state(false);
+	let photoError = $state('');
+	/**
+	 * Only the latest request may show its photo: decoding takes longer for bigger photos, so
+	 * with two quick taps the earlier photo could otherwise finish last and replace the later
+	 * one while the counter already shows the later one.
+	 */
+	let showSeq = 0;
 	async function showPhoto(i: number) {
+		const seq = ++showSeq;
 		index = i;
 		results = {};
 		expected = '';
-		bitmap?.close();
-		bitmap = await createImageBitmap(photos[i], { imageOrientation: 'from-image' });
-		// Default frame: a plate-shaped box in the middle; drag on the photo to replace it.
-		const w = bitmap.width * 0.5;
-		const h = Math.min(w / 4.5, bitmap.height * 0.3);
-		crop = { x: (bitmap.width - w) / 2, y: (bitmap.height - h) / 2, width: w, height: h };
+		photoError = '';
+		opening = true;
+		let next: ImageBitmap | null = null;
+		try {
+			next = await createImageBitmap(photos[i], { imageOrientation: 'from-image' });
+		} catch (e) {
+			if (seq === showSeq) photoError = `Couldn't open ${photos[i]?.name ?? 'the photo'}: ${e}`;
+		}
+		if (seq !== showSeq) {
+			next?.close();
+			return;
+		}
+		opening = false;
+		// The old photo is closed only once it's replaced (never while it's still shown or read).
+		const old = bitmap;
+		bitmap = next;
+		old?.close();
+		if (!next) {
+			crop = null;
+			return;
+		}
+		// Default frame: a plate-shaped box in the middle; adjust it on the photo.
+		const w = next.width * 0.5;
+		const h = Math.min(w / 4.5, next.height * 0.3);
+		crop = { x: (next.width - w) / 2, y: (next.height - h) / 2, width: w, height: h };
 	}
 
 	$effect(() => {
@@ -112,67 +141,187 @@
 		canvas.getContext('2d')?.drawImage(bitmap, 0, 0);
 	});
 
-	// Dragging a new crop rectangle (in image pixels).
-	let dragFrom: { x: number; y: number } | null = null;
-	function toImage(e: PointerEvent) {
-		const box = canvas!.getBoundingClientRect();
-		const sx = bitmap!.width / box.width;
-		const sy = bitmap!.height / box.height;
-		return {
-			x: Math.max(0, Math.min(bitmap!.width, (e.clientX - box.left) * sx)),
-			y: Math.max(0, Math.min(bitmap!.height, (e.clientY - box.top) * sy))
-		};
+	/*
+	 * Adjusting the crop (all in image pixels): drag a corner or an edge to resize, inside the
+	 * box to move it, outside to draw a new one. Hit areas are in screen pixels so the handles
+	 * stay easy to grab with a finger on a large photo.
+	 */
+	const HIT_PX = 22;
+	interface Edges {
+		l: boolean;
+		r: boolean;
+		t: boolean;
+		b: boolean;
 	}
+	type Drag =
+		| { kind: 'new'; from: { x: number; y: number } }
+		| { kind: 'move' | 'resize'; from: { x: number; y: number }; start: Rect; edges: Edges };
+	let drag: Drag | null = null;
+	/** What a press at the pointer would do; drives the cursor on desktop. */
+	let hover = $state<string>('crosshair');
+
+	function toImage(e: PointerEvent, clamp = true) {
+		const box = canvas!.getBoundingClientRect();
+		const x = ((e.clientX - box.left) * bitmap!.width) / box.width;
+		const y = ((e.clientY - box.top) * bitmap!.height) / box.height;
+		return clamp
+			? { x: Math.max(0, Math.min(bitmap!.width, x)), y: Math.max(0, Math.min(bitmap!.height, y)) }
+			: { x, y };
+	}
+	function hitTest(e: PointerEvent): { kind: 'new' } | { kind: 'move' | 'resize'; edges: Edges } {
+		if (!crop) return { kind: 'new' };
+		const p = toImage(e, false);
+		const tol = (HIT_PX * bitmap!.width) / canvas!.getBoundingClientRect().width;
+		const { x, y, width, height } = crop;
+		const inX = p.x > x - tol && p.x < x + width + tol;
+		const inY = p.y > y - tol && p.y < y + height + tol;
+		if (!inX || !inY) return { kind: 'new' };
+		// A small box: grab the nearer edge only, so a handle never covers the whole box.
+		const tolX = Math.min(tol, width / 3);
+		const tolY = Math.min(tol, height / 3);
+		const edges = {
+			l: Math.abs(p.x - x) < tolX,
+			r: Math.abs(p.x - (x + width)) < tolX,
+			t: Math.abs(p.y - y) < tolY,
+			b: Math.abs(p.y - (y + height)) < tolY
+		};
+		if (edges.l || edges.r || edges.t || edges.b) return { kind: 'resize', edges };
+		const inside = p.x > x && p.x < x + width && p.y > y && p.y < y + height;
+		return inside ? { kind: 'move', edges } : { kind: 'new' };
+	}
+	function cursorOf(h: ReturnType<typeof hitTest>) {
+		if (h.kind === 'new') return 'crosshair';
+		if (h.kind === 'move') return 'move';
+		const { l, r, t, b } = h.edges;
+		if ((l && t) || (r && b)) return 'nwse-resize';
+		if ((r && t) || (l && b)) return 'nesw-resize';
+		return l || r ? 'ew-resize' : 'ns-resize';
+	}
+
 	function dragStart(e: PointerEvent) {
 		if (!bitmap) return;
 		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-		dragFrom = toImage(e);
+		const h = hitTest(e);
+		const from = toImage(e);
+		drag = h.kind === 'new' ? { kind: 'new', from } : { ...h, from, start: { ...crop! } };
 	}
 	function dragMove(e: PointerEvent) {
-		if (!dragFrom) return;
+		if (!bitmap) return;
+		if (!drag) {
+			hover = cursorOf(hitTest(e));
+			return;
+		}
 		const p = toImage(e);
-		const next = {
-			x: Math.min(dragFrom.x, p.x),
-			y: Math.min(dragFrom.y, p.y),
-			width: Math.abs(p.x - dragFrom.x),
-			height: Math.abs(p.y - dragFrom.y)
-		};
-		// Ignore taps and tiny jitters so a tap doesn't wipe the frame.
+		const W = bitmap.width;
+		const H = bitmap.height;
+		if (drag.kind === 'new') {
+			const next = {
+				x: Math.min(drag.from.x, p.x),
+				y: Math.min(drag.from.y, p.y),
+				width: Math.abs(p.x - drag.from.x),
+				height: Math.abs(p.y - drag.from.y)
+			};
+			// Ignore taps and tiny jitters so a tap doesn't wipe the frame.
+			if (next.width > 8 && next.height > 4) crop = next;
+			return;
+		}
+		const dx = p.x - drag.from.x;
+		const dy = p.y - drag.from.y;
+		const s = drag.start;
+		if (drag.kind === 'move') {
+			crop = {
+				...s,
+				x: Math.max(0, Math.min(W - s.width, s.x + dx)),
+				y: Math.max(0, Math.min(H - s.height, s.y + dy))
+			};
+			return;
+		}
+		// Resize: move the grabbed edges; dragging past the opposite edge flips the box.
+		let l = s.x;
+		let r = s.x + s.width;
+		let t = s.y;
+		let b = s.y + s.height;
+		if (drag.edges.l) l = Math.max(0, Math.min(W, l + dx));
+		if (drag.edges.r) r = Math.max(0, Math.min(W, r + dx));
+		if (drag.edges.t) t = Math.max(0, Math.min(H, t + dy));
+		if (drag.edges.b) b = Math.max(0, Math.min(H, b + dy));
+		const next = { x: Math.min(l, r), y: Math.min(t, b), width: Math.abs(r - l), height: Math.abs(b - t) };
 		if (next.width > 8 && next.height > 4) crop = next;
 	}
 	function dragEnd() {
-		if (dragFrom) results = {};
-		dragFrom = null;
+		if (drag) results = {};
+		drag = null;
 	}
 
 	const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
 	async function readPlate() {
-		if (!bitmap || !crop) return;
+		if (!bitmap || !crop || opening || running) return;
+		const source = bitmap;
+		const box = { ...crop };
 		running = true;
-		const next: Record<string, ModelResult> = {};
-		for (const s of sessions) {
-			const first = await s.read(bitmap, crop);
-			const warm: number[] = [];
-			for (let i = 0; i < WARM_RUNS; i++) warm.push((await s.read(bitmap, crop)).ms);
-			next[s.model.id] = {
-				reading: first.reading,
-				firstMs: first.ms,
-				warmMs: median(warm),
-				detections: detectPlate(first.reading.text)
-			};
+		error = '';
+		try {
+			// The models run on the main thread and block it: paint "Reading…" (disabled) first.
+			await nextFrame();
+			const next: Record<string, ModelResult> = {};
+			for (const s of sessions) {
+				const first = await s.read(source, box);
+				const warm: number[] = [];
+				for (let i = 0; i < WARM_RUNS; i++) warm.push((await s.read(source, box)).ms);
+				next[s.model.id] = {
+					reading: first.reading,
+					firstMs: first.ms,
+					warmMs: median(warm),
+					detections: detectPlate(first.reading.text)
+				};
+			}
+			// Only if the photo is still the one that was read.
+			if (bitmap === source) results = next;
+		} catch (e) {
+			error = `Reading failed: ${e}`;
+		} finally {
+			// Taps made while the thread was blocked are handled now, while the button is still
+			// disabled, instead of starting another reading right away.
+			await nextFrame();
+			running = false;
 		}
-		results = next;
-		running = false;
+	}
+
+	/** Resolves after the browser has handled pending input and painted a frame. */
+	const nextFrame = () =>
+		new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+
+	/** "Correct": the model read the real plate, so save that reading as the real plate. */
+	function markCorrect(text: string) {
+		expected = text;
+		// A plate already in the results only fills the field, so the duplicate warning shows.
+		if (!duplicates.length) saveResult();
 	}
 
 	function describe(d: Detection) {
 		return d.type === 'region' ? `${d.collectionId} ${d.regionCode}` : `${d.collectionId} (${d.format})`;
 	}
 
-	function saveResult() {
+	/** Plates compare without spaces, hyphens and case, like `charAccuracy`. */
+	const plateKey = (s: string) => s.replace(/[\s-]/g, '').toUpperCase();
+	/** Earlier saves of the typed plate (one per save, not per model). */
+	const duplicates = $derived.by(() => {
+		const key = plateKey(expected);
+		if (!key) return [];
+		return log.filter((e) => e.model === ocrModels[0].id && plateKey(e.expected) === key);
+	});
+
+	/** Shown after a save, so it's clear it worked even though the next photo opened. */
+	let saved = $state<{ plate: string; photo: string; outcomes: string[]; next: string; replaced: number } | null>(
+		null
+	);
+
+	function saveResult(replace = false) {
 		const exp = expected.trim();
 		if (!exp) return;
+		const replaced = replace ? duplicates.length : 0;
+		if (replace) log = log.filter((e) => plateKey(e.expected) !== plateKey(exp));
 		const entries = ocrModels
 			.filter((m) => results[m.id])
 			.map((m: OcrModel): LogEntry => {
@@ -193,7 +342,23 @@
 				};
 			});
 		log = [...log, ...entries];
-		if (index + 1 < photos.length) void showPhoto(index + 1);
+		const hasNext = index + 1 < photos.length;
+		saved = {
+			plate: exp.toUpperCase(),
+			photo: photos[index]?.name ?? '',
+			outcomes: entries.map(
+				(e) => `${e.model}: ${e.exact ? 'exact' : `read ${e.read || '(nothing)'}, ${pct(e.charAcc)} of characters`}`
+			),
+			next: hasNext ? `Now photo ${index + 2} of ${photos.length}.` : 'That was the last photo.',
+			replaced
+		};
+		if (hasNext) {
+			void showPhoto(index + 1);
+		} else {
+			// Last photo: clear the form too, so the saved readings can't be saved twice by accident.
+			results = {};
+			expected = '';
+		}
 	}
 
 	const summary = $derived(
@@ -260,18 +425,29 @@
 
 	<section class="card">
 		<h2>2. Photo</h2>
-		<input type="file" accept="image/*" multiple onchange={pickPhotos} />
+		<input type="file" accept="image/*" multiple onchange={pickPhotos} disabled={running} />
 		{#if photos.length > 1}
 			<p class="muted">
 				Photo {index + 1} of {photos.length}
-				<button class="btn" disabled={index === 0} onclick={() => showPhoto(index - 1)}>‹</button>
-				<button class="btn" disabled={index + 1 >= photos.length} onclick={() => showPhoto(index + 1)}>›</button>
+				<button class="btn" disabled={index === 0 || running} onclick={() => showPhoto(index - 1)}>‹</button>
+				<button class="btn" disabled={index + 1 >= photos.length || running} onclick={() => showPhoto(index + 1)}
+					>›</button
+				>
+				{#if opening}<span class="opening">Opening {photos[index]?.name}…</span>{/if}
 			</p>
+		{:else if opening}
+			<p class="muted opening">Opening {photos[index]?.name}…</p>
 		{/if}
+		{#if photoError}<p class="error">{photoError}</p>{/if}
 		{#if bitmap}
+			<p class="muted hint">
+				Drag the corners or edges to resize the box, inside it to move it, outside it to draw a new one.
+			</p>
 			<div
 				class="photo"
+				class:stale={opening}
 				role="presentation"
+				style:cursor={hover}
 				onpointerdown={dragStart}
 				onpointermove={dragMove}
 				onpointerup={dragEnd}
@@ -285,7 +461,11 @@
 						style:top="{(crop.y / bitmap.height) * 100}%"
 						style:width="{(crop.width / bitmap.width) * 100}%"
 						style:height="{(crop.height / bitmap.height) * 100}%"
-					></div>
+					>
+						{#each ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as pos (pos)}
+							<span class="handle {pos}"></span>
+						{/each}
+					</div>
 				{/if}
 			</div>
 		{/if}
@@ -294,20 +474,42 @@
 	{#if bitmap && crop}
 		<section class="card">
 			<h2>3. Read</h2>
-			<button class="btn primary" onclick={readPlate} disabled={!sessions.length || running}>
-				{running ? 'Reading…' : sessions.length ? 'Read plate' : 'Load the models first'}
+			{#if saved}
+				<div class="saved" role="status">
+					<strong>✓ Saved {saved.plate}</strong>{saved.photo ? ` (${saved.photo})` : ''}{saved.replaced
+						? `, replacing ${saved.replaced} earlier result${saved.replaced > 1 ? 's' : ''}`
+						: ''}.
+					<ul>
+						{#each saved.outcomes as o (o)}<li>{o}</li>{/each}
+					</ul>
+					{saved.next}
+				</div>
+			{/if}
+			<button class="btn primary" onclick={readPlate} disabled={!sessions.length || running || opening}>
+				{running ? 'Reading…' : opening ? 'Opening photo…' : sessions.length ? 'Read plate' : 'Load the models first'}
 			</button>
 			{#each sessions as s (s.model.id)}
 				{@const r = results[s.model.id]}
 				{#if r}
 					<div class="result">
 						<div class="model">{s.model.id}</div>
-						<div class="plate">
-							{#each r.reading.text as ch, i (i)}
-								<span class:unsure={r.reading.charProbs[i] < 0.8} title="{pct(r.reading.charProbs[i])}">{ch}</span>
-							{:else}
-								<span class="muted">(nothing)</span>
-							{/each}
+						<div class="reading">
+							<div class="plate">
+								{#each r.reading.text as ch, i (i)}
+									<span class:unsure={r.reading.charProbs[i] < 0.8} title="{pct(r.reading.charProbs[i])}">{ch}</span>
+								{:else}
+									<span class="muted">(nothing)</span>
+								{/each}
+							</div>
+							{#if r.reading.text}
+								<button
+									class="btn correct"
+									onclick={() => markCorrect(r.reading.text)}
+									title="The real plate is {r.reading.text}: save it"
+								>
+									✓ Correct
+								</button>
+							{/if}
 						</div>
 						<div class="muted">
 							min. confidence {pct(r.reading.minProb)}
@@ -326,9 +528,21 @@
 					Real plate
 					<input bind:value={expected} autocapitalize="characters" autocomplete="off" placeholder="e.g. BA123XY" />
 				</label>
-				<button class="btn primary" onclick={saveResult} disabled={!expected.trim()}>
-					Save result{index + 1 < photos.length ? ' and next photo' : ''}
-				</button>
+				{#if duplicates.length}
+					<p class="warning" role="alert">
+						⚠ {plateKey(expected)} is already in the results ({duplicates
+							.map((d) => d.photo || 'no file name')
+							.join(', ')}). Saving it again counts the plate twice in the summary.
+					</p>
+				{/if}
+				<p class="actions">
+					<button class="btn primary" onclick={() => saveResult()} disabled={!expected.trim()}>
+						{duplicates.length ? 'Save anyway' : 'Save result'}{index + 1 < photos.length ? ' and next photo' : ''}
+					</button>
+					{#if duplicates.length}
+						<button class="btn" onclick={() => saveResult(true)}>Replace earlier result</button>
+					{/if}
+				</p>
 			{/if}
 		</section>
 	{/if}
@@ -388,6 +602,78 @@
 		box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.35);
 		pointer-events: none;
 	}
+	/* Visual only: grabbing is hit-tested in screen pixels by the script (HIT_PX). */
+	.handle {
+		position: absolute;
+		width: 12px;
+		height: 12px;
+		margin: -7px 0 0 -7px;
+		border: 2px solid #000;
+		border-radius: 3px;
+		background: var(--eu-yellow);
+	}
+	.handle.nw,
+	.handle.w,
+	.handle.sw {
+		left: 0;
+	}
+	.handle.n,
+	.handle.s {
+		left: 50%;
+	}
+	.handle.ne,
+	.handle.e,
+	.handle.se {
+		left: 100%;
+	}
+	.handle.nw,
+	.handle.n,
+	.handle.ne {
+		top: 0;
+	}
+	.handle.w,
+	.handle.e {
+		top: 50%;
+	}
+	.handle.sw,
+	.handle.s,
+	.handle.se {
+		top: 100%;
+	}
+	/* The previous photo stays visible but dimmed and locked until the next one is decoded. */
+	.photo.stale {
+		opacity: 0.4;
+		pointer-events: none;
+	}
+	.opening {
+		margin-left: 0.5rem;
+		font-style: italic;
+	}
+	.hint {
+		margin: 0.5rem 0 0;
+		font-size: 0.85rem;
+	}
+	.saved {
+		margin-bottom: 0.75rem;
+		padding: 0.5rem 0.75rem;
+		border-left: 4px solid var(--success);
+		border-radius: var(--radius);
+		background: var(--surface-2);
+	}
+	.saved ul {
+		margin: 0.25rem 0;
+		padding-left: 1.25rem;
+	}
+	.warning {
+		margin: 0 0 0.5rem;
+		color: var(--danger);
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin: 0;
+	}
 	.photo {
 		overflow: hidden;
 	}
@@ -402,6 +688,16 @@
 		font-family: var(--font-plate);
 		font-size: 1.8rem;
 		letter-spacing: 0.08em;
+	}
+	.reading {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+	.correct {
+		flex: none;
+		color: var(--success);
 	}
 	.unsure {
 		color: var(--danger);
