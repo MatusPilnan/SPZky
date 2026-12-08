@@ -177,6 +177,79 @@ try {
 		check('offline-ready message closes by itself', closed, `${((Date.now() - started) / 1000).toFixed(1)} s`);
 	}
 
+	// Plate scanner (phase 11). The camera is a canvas stream that draws a plate exactly where
+	// the scanner's aim frame is (only in this page, so nothing else sees a fake camera).
+	{
+		await page.evaluate(() => {
+			navigator.mediaDevices.getUserMedia = async () => {
+				const c = document.createElement('canvas');
+				c.width = 1280;
+				c.height = 720;
+				const g = c.getContext('2d');
+				const draw = () => {
+					g.fillStyle = '#6b7280';
+					g.fillRect(0, 0, c.width, c.height);
+					const view = document.querySelector('.scanner .view');
+					const frame = document.querySelector('.scanner .frame');
+					if (view && frame) {
+						const v = view.getBoundingClientRect();
+						const f = frame.getBoundingClientRect();
+						const scale = Math.max(v.width / c.width, v.height / c.height);
+						const w = f.width / scale;
+						const h = f.height / scale;
+						const x = c.width / 2 + (f.left - v.left - v.width / 2) / scale + w * 0.04;
+						const y = c.height / 2 + (f.top - v.top - v.height / 2) / scale + h * 0.08;
+						g.fillStyle = '#fff';
+						g.fillRect(x, y, w * 0.92, h * 0.84);
+						g.fillStyle = '#039';
+						g.fillRect(x, y, w * 0.08, h * 0.84);
+						g.fillStyle = '#111';
+						g.font = `bold ${Math.round(h * 0.65)}px Arial`;
+						g.textBaseline = 'middle';
+						g.textAlign = 'center';
+						g.fillText('BA 123XY', x + w * 0.5, y + h * 0.45, w * 0.78);
+					}
+					requestAnimationFrame(draw);
+				};
+				draw();
+				return c.captureStream(30);
+			};
+		});
+		await page.click('[data-testid=scan-open]');
+		const prompt = await page.waitForSelector('[data-testid=scanner-download]', { timeout: 5000 }).then(() => true, () => false);
+		check('scanner asks to download first (not precached)', prompt);
+		await page.click('[data-testid=scanner-download]');
+		const started = await page.waitForSelector('.scanner video', { timeout: 60000 }).then(() => true, () => false);
+		const scanError = await page.$eval('[data-testid=scanner-error]', (e) => e.textContent).catch(() => '');
+		check('scanner downloads its files and starts the camera', started, scanError);
+		await shot('01-scanner');
+		const locked = await page
+			.waitForFunction(() => !document.querySelector('[data-testid=scanner]'), { timeout: 30000 })
+			.then(() => true, () => false);
+		const scanned = await page.$eval(plateSel, (i) => i.value);
+		check('scanner reads the plate and fills the field', locked && scanned === 'BA123XY', scanned);
+		check('scanned plate shows the check-before-saving note', (await page.$('[data-testid=scanned]')) !== null);
+		// Clear it again: later checks expect no sighting from here.
+		await typePlate('');
+		check('clearing the scanned plate removes the note', (await page.$('[data-testid=scanned]')) === null);
+
+		if (PREVIEW) {
+			await page.setOfflineMode(true);
+			await page.click('[data-testid=scan-open]');
+			// It may lock on the same fake plate again right away, which also proves it ran.
+			const offline = await page
+				.waitForFunction(() => document.querySelector('.scanner video') || !document.querySelector('[data-testid=scanner]'), {
+					timeout: 30000
+				})
+				.then(() => true, () => false);
+			const offlineError = await page.$eval('[data-testid=scanner-error]', (e) => e.textContent).catch(() => '');
+			check('scanner starts offline from its downloaded files', offline && !offlineError, offlineError);
+			await page.evaluate(() => document.querySelector('.scanner .close')?.click());
+			await page.setOfflineMode(false);
+			if (await page.$eval(plateSel, (i) => i.value)) await typePlate('');
+		}
+	}
+
 	// SK district plate
 	await typePlate('ba-123ab');
 	let t = await text();

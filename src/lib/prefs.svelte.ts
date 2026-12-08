@@ -19,6 +19,8 @@ interface Prefs {
 	homeOrder: HomeOrder;
 	/** Home: bonus collections expanded. */
 	bonusOpen: boolean;
+	/** Send anonymous plate scanner statistics (src/lib/scanner/telemetry.ts). On by default. */
+	scanTelemetry: boolean;
 }
 
 const defaults: Prefs = {
@@ -28,7 +30,8 @@ const defaults: Prefs = {
 	quickCollection: 'sk',
 	homeFullCount: 3,
 	homeOrder: 'recent',
-	bonusOpen: false
+	bonusOpen: false,
+	scanTelemetry: true
 };
 
 function load(): Prefs {

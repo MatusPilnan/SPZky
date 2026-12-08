@@ -42,6 +42,12 @@ describe('scanner OCR helpers', () => {
 		});
 	});
 
+	it('gives an empty reading no confidence', () => {
+		const r = decodeReading(model, output(''));
+		expect(r.text).toBe('');
+		expect(r.minProb).toBe(0);
+	});
+
 	it('rejects output of the wrong size', () => {
 		expect(() => decodeReading(model, new Float32Array(10))).toThrow(/Expected/);
 	});

@@ -39,6 +39,11 @@
 	import NationwidePicker from '#lib/components/NationwidePicker.svelte';
 	import CollectionSwitch from '#lib/components/CollectionSwitch.svelte';
 	import TypeChip from '#lib/components/TypeChip.svelte';
+	import PlateScanner from '#lib/components/PlateScanner.svelte';
+	import { disposeEngine } from '#lib/scanner/engine.js';
+	import { guessedCountry } from '#lib/scanner/live.js';
+	import { flushScanEvents, reportScan } from '#lib/scanner/report.js';
+	import { savedFields, scanEvent, type ScanResult } from '#lib/scanner/telemetry.js';
 
 	/** What gets saved: a region, or (regionCode null) a nationwide plate of some type. */
 	interface Selection {
@@ -57,10 +62,39 @@
 	const tracker = new LocationTracker();
 	onMount(() => {
 		if (prefs.saveLocation) tracker.start();
+		// Scanner statistics queued while offline.
+		void flushScanEvents();
 	});
-	onDestroy(() => tracker.stop());
+	onDestroy(() => {
+		tracker.stop();
+		discardScan();
+		disposeEngine();
+	});
 
-	// Country preference for ambiguous plates: where the device is, then the last used country.
+	// ---- scanner ----------------------------------------------------------
+	let scannerOpen = $state(false);
+	/** The scan whose text is in the plate field, until it is saved or discarded (statistics). */
+	let scan = $state.raw<ScanResult | null>(null);
+	/** The scanner's country guess, when it is sure. */
+	const scanCountry = $derived(scan ? guessedCountry(scan.reading.region) : null);
+
+	function onScanResult(result: ScanResult) {
+		discardScan();
+		scannerOpen = false;
+		scan = result;
+		plate = result.text;
+		onPlateInput();
+	}
+
+	/** A scanned plate that won't be saved (cleared, scanned again, or left the screen). */
+	function discardScan() {
+		if (!scan) return;
+		reportScan(scanEvent('discarded', scan.stats, __APP_VERSION__, navigator.userAgent));
+		scan = null;
+	}
+
+	// Country preference for ambiguous plates: what the scanner saw on the plate, where the
+	// device is, then the last used country.
 	const gpsCountry = $derived(tracker.position ? countryAt(tracker.position.lat, tracker.position.lng) : null);
 	const lastCountry = $derived.by(() => {
 		let latest: { createdAt: number; collectionId: string } | null = null;
@@ -81,7 +115,7 @@
 
 	const normalized = $derived(normalizePlate(plate));
 	const candidates = $derived(
-		orderByCountry(detectPlate(plate), [gpsCountry, lastCountry]).map((d) => ({
+		orderByCountry(detectPlate(plate), [scanCountry, gpsCountry, lastCountry]).map((d) => ({
 			key: detectionKey(d),
 			format: d.format,
 			selection: {
@@ -97,10 +131,10 @@
 	// Many formats fit several countries (e.g. BA-123AB is Slovak and Austrian). When GPS puts
 	// the country you're in first, the choice is still listed but needs no extra notice;
 	// electric plates keep the notice for the letter-colour tip.
-	const gpsDecides = $derived(
-		!!gpsCountry && !!candidates[0] && countryOf(candidates[0].selection.collectionId) === gpsCountry
-	);
-	const showCountryNotice = $derived(ambiguousCountry && (evAmbiguous || !gpsDecides));
+	const firstCountry = $derived(candidates[0] ? countryOf(candidates[0].selection.collectionId) : undefined);
+	const gpsDecides = $derived(!!gpsCountry && firstCountry === gpsCountry);
+	const scanDecides = $derived(!!scanCountry && firstCountry === scanCountry);
+	const showCountryNotice = $derived(ambiguousCountry && (evAmbiguous || !(gpsDecides || scanDecides)));
 
 	const selection = $derived.by((): Selection | null => {
 		if (manual) return manual;
@@ -126,6 +160,7 @@
 		pickedKey = null;
 		manual = null;
 		showManual = false;
+		if (scan && !normalizePlate(plate)) discardScan();
 	}
 
 	/** "New!" only for regions: nationwide plates don't count toward progress. */
@@ -158,6 +193,16 @@
 				location: prefs.saveLocation ? tracker.current() : null,
 				note
 			});
+			if (scan) {
+				const rank = manual ? -1 : candidates.findIndex((c) => c.key === selectionKey(sel));
+				reportScan({
+					...scanEvent('saved', scan.stats, __APP_VERSION__, navigator.userAgent),
+					...savedFields(scan.text, plate),
+					saved_country: countryOf(sel.collectionId) ?? '--',
+					candidate_rank: rank >= 0 ? rank : null
+				});
+				scan = null;
+			}
 			// Clear the form before `saving` ends (see `duplicate`).
 			plate = '';
 			note = '';
@@ -266,17 +311,36 @@
 
 	{#if prefs.addMode === 'plate'}
 		<form class="stack" onsubmit={save}>
-			<PlateInput
-				bind:value={plate}
-				bind:ref={plateInput}
-				country={bandCountry}
-				plain={selection ? isBandless(selection.collectionId, selection.plateType) : false}
-				dark={selection ? isDarkPlate(selection.collectionId, selection.plateType) : false}
-				oninput={onPlateInput}
-				placeholder={t('add.platePlaceholder')}
-				aria-label={t('add.plate')}
-				enterkeyhint="done"
-			/>
+			<div class="plate-row">
+				<PlateInput
+					bind:value={plate}
+					bind:ref={plateInput}
+					country={bandCountry}
+					plain={selection ? isBandless(selection.collectionId, selection.plateType) : false}
+					dark={selection ? isDarkPlate(selection.collectionId, selection.plateType) : false}
+					oninput={onPlateInput}
+					placeholder={t('add.platePlaceholder')}
+					aria-label={t('add.plate')}
+					enterkeyhint="done"
+				/>
+				<button
+					type="button"
+					class="scan"
+					onclick={() => (scannerOpen = true)}
+					aria-label={t('scan.open')}
+					title={t('scan.open')}
+					data-testid="scan-open"
+				>
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
+						<rect x="6" y="9.5" width="12" height="5" rx="1" />
+					</svg>
+				</button>
+			</div>
+
+			{#if scan}
+				<p class="notice" data-testid="scanned">{t('scan.scanned')}</p>
+			{/if}
 
 			{#if candidates.length > 0 && !manual}
 				{#if showCountryNotice}
@@ -388,6 +452,10 @@
 	{/if}
 </div>
 
+{#if scannerOpen}
+	<PlateScanner onresult={onScanResult} oncancel={() => (scannerOpen = false)} />
+{/if}
+
 <style>
 	.modes {
 		display: grid;
@@ -410,6 +478,32 @@
 		background: var(--surface);
 		color: var(--text);
 		box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+	}
+	.plate-row {
+		display: flex;
+		gap: 0.5rem;
+	}
+	.plate-row > :global(.plate) {
+		flex: 1;
+		min-width: 0;
+	}
+	.scan {
+		flex: none;
+		width: 4.2rem;
+		border: 3px solid #111;
+		border-radius: 10px;
+		background: var(--surface);
+		color: var(--text);
+		cursor: pointer;
+	}
+	.scan svg {
+		width: 2rem;
+		height: 2rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 	.candidates {
 		display: flex;

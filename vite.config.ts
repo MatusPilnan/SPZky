@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import adapter from '@sveltejs/adapter-static';
 import { withPwa } from '@vite-pwa/sveltekit';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
@@ -50,6 +50,58 @@ function labFiles(): Plugin {
 }
 
 /**
+ * Plate scanner (phase 11): the OCR model and onnxruntime-web's WASM, served from our own
+ * site at <base>/scanner/… (dev server and build). Not precached (.onnx/.wasm aren't in
+ * the precache patterns): the scanner downloads them on first use into Cache Storage
+ * (src/lib/scanner/assets.ts). Names carry a version, so an update is a new file.
+ */
+const ortVersion = JSON.parse(
+	readFileSync(new URL('./node_modules/onnxruntime-web/package.json', import.meta.url), 'utf-8')
+).version as string;
+/** The pinned model (models/models.json; switch with npm run model:update). */
+const scannerModel = JSON.parse(readFileSync(new URL('./models/models.json', import.meta.url), 'utf-8')).model
+	.file as string;
+const scannerSources: Record<string, URL> = {
+	[`scanner/${scannerModel}`]: new URL(`./models/${scannerModel}`, import.meta.url),
+	[`scanner/ort-${ortVersion}.wasm`]: new URL(
+		'./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm',
+		import.meta.url
+	)
+};
+const scannerManifest = Object.entries(scannerSources).map(([path, src]) => ({
+	path,
+	bytes: statSync(src).size
+}));
+
+function scannerFiles(): Plugin {
+	return {
+		name: 'scanner-files',
+		configureServer(server) {
+			server.middlewares.use(`${base}/scanner`, (req, res, next) => {
+				const src = scannerSources[`scanner${(req.url ?? '').split('?')[0]}`];
+				if (!src) return next();
+				res.setHeader('Content-Type', src.pathname.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream');
+				res.end(readFileSync(src));
+			});
+		},
+		generateBundle(_options, bundle) {
+			if (this.environment?.name !== 'client') return;
+			const sources = Object.entries(scannerSources).map(([fileName, src]) => ({ fileName, bytes: readFileSync(src) }));
+			for (const { fileName, bytes } of sources) this.emitFile({ type: 'asset', fileName, source: bytes });
+			// onnxruntime-web refers to its WASM via new URL(…, import.meta.url), so Vite copies
+			// it next to the worker too. The worker always passes the cached file as
+			// `wasmBinary`, so that 15 MB copy is never loaded: drop it (only if identical).
+			const wasm = sources.find((s) => s.fileName.endsWith('.wasm'))!.bytes;
+			for (const [name, out] of Object.entries(bundle)) {
+				if (out.type === 'asset' && name.endsWith('.wasm') && !name.startsWith('scanner/')) {
+					if (Buffer.from(out.source as Uint8Array).equals(wasm)) delete bundle[name];
+				}
+			}
+		}
+	};
+}
+
+/**
  * Serves CHANGELOG.md as changelog.json (last 20 versions) for the update dialog's
  * "What's new". Not precached (only js/css/html/images are), so an installed app always
  * fetches the newly deployed one. The smoke test's fake release gets a fake entry.
@@ -85,10 +137,17 @@ export default defineConfig({
 		// Sync backend (public values; row-level security protects the data). Empty
 		// in local dev and forks: the app then works offline-only, without accounts.
 		__SUPABASE_URL__: JSON.stringify(env.PUBLIC_SUPABASE_URL ?? ''),
-		__SUPABASE_KEY__: JSON.stringify(env.PUBLIC_SUPABASE_KEY ?? '')
+		__SUPABASE_KEY__: JSON.stringify(env.PUBLIC_SUPABASE_KEY ?? ''),
+		// Plate scanner files to download on first use: [{ path, bytes }].
+		__SCANNER_FILES__: JSON.stringify(scannerManifest)
 	},
+	// Module workers: the scanner's OCR worker loads onnxruntime-web (code-split).
+	worker: { format: 'es' },
+	// Dev server: pre-bundle it at start, else the first scan makes Vite reload the page.
+	optimizeDeps: { include: ['onnxruntime-web/wasm'] },
 	plugins: [
 		changelogJson(),
+		scannerFiles(),
 		labFiles(),
 		withPwa(
 			{

@@ -40,6 +40,12 @@ export const V2_REGIONS = [
 
 const v2 = { height: 64, width: 128, slots: 10, alphabet: ALPHABET, padChar: '_', regions: V2_REGIONS };
 
+/**
+ * The model the app's scanner uses (the file is in models/, see models/README.md). The lab
+ * page (/lab/scanner, dev only) compares all of `ocrModels`.
+ */
+export const SCANNER_MODEL_ID = 'cct-xs-v2';
+
 /** Keep the files in sync with scripts/fetch-ocr-models.mjs. */
 export const ocrModels: OcrModel[] = [
 	{ id: 'cct-xs-v2', file: 'cct_xs_v2_global.onnx', sizeMb: 3.3, ...v2 },

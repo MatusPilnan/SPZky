@@ -10,6 +10,17 @@
 	import DataSection from '#lib/components/DataSection.svelte';
 	import { syncConfigured } from '#lib/sync/account.svelte.js';
 	import { clampFullCount, homeOrders } from '#lib/home.js';
+	import { deleteScanner, isScannerDownloaded, scannerBytes } from '#lib/scanner/assets.js';
+	import { clearScanEvents } from '#lib/scanner/report.js';
+
+	let scannerDownloaded = $state<boolean | null>(null);
+	onMount(async () => (scannerDownloaded = await isScannerDownloaded()));
+
+	async function removeScanner() {
+		await deleteScanner();
+		scannerDownloaded = false;
+		await refresh();
+	}
 
 	/** Country collections on Home (the bonus ones are a separate section). */
 	const countryCount = collections.filter((c) => !c.bonus).length;
@@ -122,6 +133,28 @@
 		{#if locationDenied}<p class="error">{t('location.denied')}</p>{/if}
 	</section>
 
+	<section class="card" data-testid="scanner-settings">
+		<h2>{t('settings.scanner')}</h2>
+		{#if scannerDownloaded !== null}
+			<p>
+				{scannerDownloaded
+					? t('settings.scannerDownloaded', { size: formatBytes(scannerBytes) })
+					: t('settings.scannerNotDownloaded', { size: formatBytes(scannerBytes) })}
+			</p>
+			{#if scannerDownloaded}
+				<button class="btn" onclick={removeScanner}>{t('settings.scannerDelete')}</button>
+			{/if}
+		{/if}
+		{#if syncConfigured}
+			<div class="telemetry">
+				<Switch bind:checked={prefs.scanTelemetry} onchange={(on) => on || clearScanEvents()}>
+					{t('settings.scanTelemetry')}
+				</Switch>
+				<p class="muted small">{t('settings.scanTelemetryHint')}</p>
+			</div>
+		{/if}
+	</section>
+
 	<section class="card">
 		<h2>{t('settings.storage')}</h2>
 		{#if persisted !== null}
@@ -164,6 +197,9 @@
 	.small {
 		margin-top: 0.5rem;
 		font-size: 0.85rem;
+	}
+	.telemetry {
+		margin-top: 0.75rem;
 	}
 	.error {
 		color: var(--danger);

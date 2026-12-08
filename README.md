@@ -39,6 +39,8 @@ fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression
 | `npm test`        | Unit tests (Vitest, IndexedDB via fake-indexeddb)             |
 | `npm run smoke`   | Build + browser smoke test in headless Edge/Chrome (`BROWSER_PATH` to override; `BASE_PATH=/SPZky` to test the Pages sub-path) |
 | `npm run lab:models` | Download the plate OCR models for the scanner spike at `/lab/scanner` (dev server only) |
+| `npm run model:check` | Has the scanner model's author published anything new? (`-- --accept` records it; see `models/README.md`) |
+| `npm run model:update -- <name>` | Switch the scanner to another model, if the app can use it |
 | `npm run icons`   | Regenerate PWA icons from `static/favicon.svg`                |
 | `npm run db:start` / `db:stop` | Start / stop the local Supabase stack (needs Docker Desktop running) |
 | `npm run db:reset` | Recreate the local database from `supabase/migrations`       |
@@ -99,6 +101,7 @@ git push --follow-tags        # pushes the commit and the tag → release workfl
 
 - SvelteKit 3 (Svelte 5 runes), `adapter-static`, every route prerendered as a client-only shell
 - `@vite-pwa/sveltekit` (Workbox `generateSW`, update prompt)
+- Plate scanner: onnxruntime-web (WASM) in a Web Worker, model downloaded on first use
 - Dexie (IndexedDB) as the local source of truth; optional sync to Supabase (Postgres with
   row-level security, email-code sign-in); database as code in `supabase/`
 - Lightweight typed i18n (`src/lib/i18n`) for Slovak and English
@@ -130,6 +133,12 @@ git push --follow-tags        # pushes the commit and the tag → release workfl
   [geoBoundaries](https://www.geoboundaries.org/). Irish counties: Natural Earth, public domain.
 - Country outlines and continent maps: [Natural Earth](https://www.naturalearthdata.com/), public domain.
 - Plate formats and region codes: see the sources in each file of `src/lib/data/`.
+- Plate scanner: OCR model `cct_xs_v2_global.onnx` from
+  [fast-plate-ocr](https://github.com/ankandrew/fast-plate-ocr) by ankandrew, MIT
+  (`models/README.md`); runs on the device with
+  [onnxruntime-web](https://github.com/microsoft/onnxruntime), MIT. It sends anonymous
+  accuracy statistics (no plates, locations or IDs; off in Settings), see docs/PLAN.md,
+  "Scanner statistics".
 
 The app shows the map credits under each map and in Settings → Map data.
 

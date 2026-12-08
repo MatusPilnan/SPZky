@@ -1,0 +1,47 @@
+name: OCR model check
+
+# Weekly: has the author of the plate scanner's OCR model (fast-plate-ocr) published
+# anything new? Opens (or updates) one issue; never changes the model, which is pinned on
+# purpose (models/README.md, "Newer models").
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      # Plain Node (fetch + fs), no npm install needed.
+      - name: Compare with upstream
+        id: check
+        run: node scripts/check-ocr-models.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPORT_FILE: ${{ runner.temp }}/model-report.md
+
+      - name: Open or update the issue
+        if: steps.check.outputs.changes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ runner.temp }}/model-report.md
+        run: |
+          title='OCR model: upstream changes'
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --repo "$GITHUB_REPOSITORY" --body-file "$REPORT"
+            echo "Updated issue #$number"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$REPORT"
+          fi

@@ -1,0 +1,41 @@
+{
+	"model": {
+		"id": "cct-xs-v2",
+		"hubName": "cct-xs-v2-global-model",
+		"file": "cct_xs_v2_global.onnx",
+		"config": "cct_xs_v2_global_plate_config.yaml",
+		"source": "https://github.com/ankandrew/fast-plate-ocr/releases/download/arg-plates/cct_xs_v2_global.onnx",
+		"bytes": 3344292,
+		"sha256": "8031afb5fdc6b4d80462c9d542f1284ebd2cfddf5dbacd62609848d7e2855f44",
+		"uploaded": "2026-03-14T02:44:38Z",
+		"adopted": "2026-12-07"
+	},
+	"upstream": {
+		"checked": "2026-12-08",
+		"release": "v1.1.0",
+		"hubModels": {
+			"cct-s-v2-global-model": "cct_s_v2_global.onnx",
+			"cct-xs-v2-global-model": "cct_xs_v2_global.onnx",
+			"cct-s-v1-global-model": "cct_s_v1_global.onnx",
+			"cct-xs-v1-global-model": "cct_xs_v1_global.onnx",
+			"argentinian-plates-cnn-model": "arg_cnn_ocr.onnx",
+			"argentinian-plates-cnn-synth-model": "arg_cnn_ocr_synth.onnx",
+			"european-plates-mobile-vit-v2-model": "european_mobile_vit_v2_ocr.onnx",
+			"global-plates-mobile-vit-v2-model": "global_mobile_vit_v2_ocr.onnx",
+			"cct-s-relu-v1-global-model": "cct_s_relu_v1_global.onnx",
+			"cct-xs-relu-v1-global-model": "cct_xs_relu_v1_global.onnx"
+		},
+		"files": {
+			"arg_cnn_ocr.onnx": "7976537@2024-04-08T22:23:27Z",
+			"arg_cnn_ocr_synth.onnx": "7976537@2024-05-10T21:06:40Z",
+			"cct_s_relu_v1_global.onnx": "7598353@2025-09-04T01:36:20Z",
+			"cct_s_v1_global.onnx": "7623453@2025-06-30T00:40:26Z",
+			"cct_s_v2_global.onnx": "5262230@2026-03-14T02:44:45Z",
+			"cct_xs_relu_v1_global.onnx": "2037969@2025-09-04T01:37:11Z",
+			"cct_xs_v1_global.onnx": "2113942@2025-06-30T00:41:01Z",
+			"cct_xs_v2_global.onnx": "3344292@2026-03-14T02:44:38Z",
+			"european_mobile_vit_v2_ocr.onnx": "4985005@2024-10-14T02:32:16Z",
+			"global_mobile_vit_v2_ocr.onnx": "4991602@2024-12-08T16:12:00Z"
+		}
+	}
+}

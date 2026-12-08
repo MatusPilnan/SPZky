@@ -811,9 +811,10 @@ Options looked at (2026-11-19):
 4. Optionally use v2's country guess to rank the country candidates.
 
 **Constraints and decisions:**
-- **Not precached** with the app: an opt-in "Download plate scanner (~X MB)" in Settings
-  stores runtime + models in Cache Storage; after that it works offline. Files are hosted
-  on our own Pages site (copied at build time), never fetched from a CDN.
+- **Not precached** with the app: the scanner downloads runtime + model (17.4 MB, ~7 MB
+  compressed) **on first use** into Cache Storage (decided 2026-12-07); after that it works
+  offline. Settings shows the download and can delete it. Files are hosted on our own Pages
+  site (copied at build time), never fetched from a CDN.
 - **No diacritics** in the model's alphabet: MÜ (DE), ČA/ŠA (RS) come back as MU/CA/SA.
   When a reading matches nothing, try the diacritic variants against the region lists.
 - GitHub Pages can't send COOP/COEP headers, so WASM runs **single-threaded**; fine for a
@@ -830,11 +831,16 @@ Options looked at (2026-11-19):
   runtime behind `import.meta.env.DEV`, so production builds contain neither (checked: no
   `.wasm`, `build/` stays ~2.3 MB); there the page only says "development server only".
   `onnxruntime-web` is a devDependency for now.
-- **What it does:** pick or take photos (several at once), drag a box around the plate,
+- **What it does:** pick or take photos (several at once), drag a box around the plate
+  (corner/edge handles resize it, dragging inside moves it, outside draws a new one),
   read with **both** `cct-xs-v2` and `cct-s-v2`, show the text (unsure characters < 80 %
   marked), the country guess, first and warm time per read, and what `detectPlate` makes of
-  the text. Type the real plate and save: a results table per model (exact plates,
-  character accuracy, detected by the app, median ms), kept in localStorage; "Copy all
+  the text. Type the real plate and save, or tap "Correct" on a reading to save it as the
+  real plate. The models block the main thread while reading, so the page waits a frame
+  before and after, otherwise taps queued meanwhile would start another reading. A results table per model (exact plates,
+  character accuracy, detected by the app, median ms), kept in localStorage. Each save
+  shows a confirmation with the per-model outcome; a plate already in the results (compared
+  without spaces/hyphens) gets a warning with "Save anyway" / "Replace earlier result"; "Copy all
   results" (with the user agent) for reporting back. Code: `src/lib/scanner/`
   (models, pure `ocr.ts` with tests, `runtime.ts`).
 - **On the phone:** `npm run dev -- --host`, open `http://<PC's LAN IP>:5173/lab/scanner`.
@@ -859,6 +865,121 @@ Options looked at (2026-11-19):
 - **Next (owner):** photograph 20–30 real plates (SK, CZ, AT, DE, HU… in daylight, at
   night, at an angle), run them through the page and decide: go on to the MVP or not, and
   with which model.
+
+### Spike results (owner's phone test, 2026-12-07)
+
+Android 10 phone, Chrome, 8 cores. 22 distinct plates (12 SK, 5 DE, 2 CZ, 1 UA, 2 others);
+the first plate was logged twice (before the duplicate warning existed) and is counted once.
+
+| Model     | Exact     | Warm read (median) | First read | Lowest minProb when right | Highest minProb when wrong |
+| --------- | --------- | ------------------ | ---------- | ------------------------- | -------------------------- |
+| cct-xs-v2 | 15/22     | ~62 ms (40–67)     | 65–178 ms  | 0.91                      | 0.51                       |
+| cct-s-v2  | 16/22     | ~283 ms (248–311)  | 228–307 ms | 0.69                      | 0.42                       |
+
+- **Errors are not near misses:** 5 photos (…700, …707, …709, …710, …711) failed in **both**
+  models with garbage text (or nothing) and minProb ≤ 0.2–0.4: bad photo or box, not a
+  model weakness. Only 2 close misses: `AB264AM` (both wrong) and `DDSL854` (xs 8→6, s right).
+- **Confidence separates right from wrong perfectly in this sample:** every exact reading
+  has minProb ≥ 0.91 (xs) / ≥ 0.69 (s); every wrong one ≤ 0.51 / ≤ 0.42. So a threshold
+  (start with ~0.8 for xs) can turn bad readings into "not sure, try again" instead of a
+  wrong suggestion. 22 plates is too few to set it precisely; the 0.5–0.9 band needs more data.
+- **Picking the more confident model per photo** gives 16/22, all 6 failures low-confidence
+  in both.
+- **Empty reading = minProb 1** (`decodeReading`): photo …700 read nothing and looked
+  "certain". Must count as a failure (minProb 0) before any threshold is used.
+- **Country guess** matched the real country on every exact reading (SK, CZ, DE, UA);
+  wrong and spread out on failed ones. Usable for ordering candidates (step 4).
+- **App detection** found the right region on every exact reading. One open case: `ED6559`
+  (model: Lithuania 100 %) is offered as German `E` (Essen) because without separators
+  `E-D 6559` is a valid German shape; the country guess could rule that out.
+- **Conclusion:** go on to the MVP with **cct-xs-v2** (4.5× faster, same accuracy apart
+  from one plate; fast enough for several frames per second in a live camera view, where
+  voting over frames helps further). Owner agreed 2026-12-07 by asking for the scanner.
+
+### Scanner MVP (step 2, built 2026-12-07, waiting for the owner's phone test)
+
+Owner's decisions (2026-12-07): **aim frame** (no detector model), **statistics on by
+default with opt-out**, **download on first use**.
+
+- **Flow:** Add screen → camera button next to the plate field → full-screen scanner
+  (`PlateScanner.svelte`) with a plate-shaped aim frame, zoom slider (the camera's own zoom
+  when it has one, else digital) and a light switch (if the camera has a torch). It reads
+  the framed area continuously; a reading counts when its least sure character is ≥ 0.8
+  (`CONFIDENT`, from the spike's gap 0.51–0.91), and **3 counting frames with the same text
+  among the last 8** lock it (`live.ts`). Then it vibrates, closes, and puts the text into
+  the plate field with "Scanned. Check the plate before saving." **It never saves.** After
+  6 s without a new reading it shows tips. The model's country guess (≥ 0.8, one of our
+  countries) ranks the candidates first, before GPS and the last used country (step 4).
+- **Runs in a Web Worker** (`ocr.worker.ts`, `engine.ts`): ~60 ms per frame on the
+  owner's phone would otherwise freeze the camera view. The worker is kept while the Add
+  screen is open.
+- **Files:** `models/cct_xs_v2_global.onnx` is in the repo (MIT, see models/README.md),
+  the WASM comes from `node_modules/onnxruntime-web`; `scannerFiles` in vite.config.ts
+  serves both at `<base>/scanner/…` (dev) and emits them (build). They aren't in the
+  precache patterns. The worker passes the cached WASM as `wasmBinary`, so the copy Vite
+  makes from onnxruntime's own `new URL(…wasm, import.meta.url)` is never loaded and is
+  dropped from the bundle. App precache grew by ~37 kB gzip (worker script).
+- **Camera needs a secure context:** fine on Pages (https) and `localhost`, not on
+  `http://<LAN IP>:5173`. To test the dev server on a phone, add that origin in Android
+  Chrome's `chrome://flags/#unsafely-treat-insecure-origin-as-secure`.
+- **Tests:** unit tests (`live.test.ts`, `telemetry.test.ts`), pgTAP (`scan_events.test.sql`),
+  and smoke checks with a fake camera (a canvas stream that draws a plate inside the aim
+  frame): download prompt, download + start, lock → field filled, clearing, and starting
+  **offline** from the cache.
+- **Model updates (decided 2026-12-08): pinned, never automatic.** A new model reads
+  differently (needs a phone test, maybe another `CONFIDENT`, a new download for every
+  user), so switching is deliberate. `models/models.json` pins the file (size, SHA-256) and
+  records everything the author publishes; a unit test checks the file against the hash,
+  `models.ts` against the model's own config, and that it loads in onnxruntime-web with the
+  expected outputs. `.github/workflows/model-check.yml` runs `npm run model:check` weekly and
+  opens/updates one issue ("OCR model: upstream changes") when there's a new model, a
+  replaced file or a new release. `npm run model:update -- <name>` switches, and refuses
+  models the code can't use (tried: the European ViT model is refused, 9 slots / 70×140 /
+  doesn't load). How-to: models/README.md, "Newer models". State on 2026-12-08:
+  fast-plate-ocr v1.1.0, `cct_xs_v2_global` (uploaded 2026-03-14) is the newest xs model.
+- **Open:** the separator problem (DE `B-AB 1234` reads as `BAB1234`) is unchanged; when the
+  country guess is a country without regional codes (e.g. Lithuania for `ED6559`), the
+  no-region collection could be offered (not done).
+
+### Scanner statistics (telemetry, built 2026-12-07)
+
+**On by default, opt-out** in Settings → Plate scanner (turning it off also drops unsent
+events). Only when the build has a Supabase backend. The scanner shows a one-line note.
+
+- **Anonymous by design:** no user/device/install ID, no plate (read or saved), no region,
+  no location, no time of day: the server sets only the **day**. Sent with the publishable
+  key only (role `anon`), never with the user's session, `credentials: 'omit'`. Clients can
+  only **insert** (column grants; the day isn't insertable); nobody can read through the
+  API, only the project owner (SQL editor / service role).
+- **Events** (`public.scan_events`, `telemetry.ts`): `saved` (scanned plate saved, maybe
+  after edits), `discarded` (scanned but cleared, rescanned or left), `cancelled` (closed
+  without a result, only if at least one frame was read). Fields: app version, model,
+  platform (android/ios/desktop/other), frames, scan time, median read time, zoom, torch,
+  votes, length and confidence of the result, the model's country guess; for `saved` also
+  the saved length, character accuracy, exact match, the **character edits** (`8>6`, `+A`,
+  `-B`, at most 6, so a different plate can't be rebuilt), the saved **country** (`--` for
+  countries without regional codes) and the rank of the chosen suggestion.
+- Queued in localStorage (max 100) and sent on save/cancel, on opening the Add screen;
+  4xx answers drop the batch, network errors/5xx keep it.
+- **Reading them** (Supabase SQL editor):
+
+  ```sql
+  -- accuracy per app version and platform
+  select app_version, platform, count(*) as saved,
+         round(avg(exact::int) * 100, 1) as exact_pct, round(avg(char_accuracy)::numeric, 3) as char_acc
+  from scan_events where outcome = 'saved' group by 1, 2 order by 1 desc, 2;
+  -- how often scans end without a result, and how long people try
+  select outcome, count(*), percentile_cont(0.5) within group (order by scan_ms) as median_ms
+  from scan_events group by 1;
+  -- most common confusions
+  select e, count(*) from scan_events, unnest(edits) as e group by 1 order by 2 desc limit 20;
+  -- does the confidence threshold hold? (wrong readings that still locked)
+  select width_bucket(min_prob, 0.8, 1, 4) as bucket, count(*), avg(exact::int)
+  from scan_events where outcome = 'saved' group by 1 order by 1;
+  ```
+
+- **Not done:** retention (deleting old rows) and rate limiting; anyone with the public key
+  could insert junk rows (bounded by the checks). Revisit if it's abused.
 
 ## Fixes after v0.7.0 (planned and done 2026-11-16)
 
@@ -918,7 +1039,7 @@ All seven done; how they were solved is noted per item.
 | 8   | Vintage CZ polish: plate look without the EU band, "About these plates" (see above)      | ✅ done (v0.9.0)          |
 | 9   | More countries, one per release, via the region-data checklist (see "More countries")    | ✅ done (v0.10.0–v0.12.0) |
 | 10  | Special series: diplomatic, military, trade/test… (see "Special series")                 | planned                   |
-| 11  | Plate scanner: on-device OCR with plate-specific ONNX models (see "Plate scanner")         | spike built (`/lab/scanner`, dev only), waiting for phone test |
+| 11  | Plate scanner: on-device OCR with plate-specific ONNX models (see "Plate scanner")         | MVP + statistics built, waiting for phone test |
 
 Deploy comes before the remaining features so the app can be installed and tested on a phone
 over HTTPS (needed for the service worker, install prompt and GPS) from then on.

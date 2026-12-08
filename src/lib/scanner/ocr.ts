@@ -9,7 +9,7 @@ export interface OcrReading {
 	text: string;
 	/** Probability of each character in `text`. */
 	charProbs: number[];
-	/** Lowest of `charProbs` (1 for an empty reading). */
+	/** Lowest of `charProbs`; 0 for an empty reading (reading nothing is a failure). */
 	minProb: number;
 	/** Model's country guess, if the model has one. */
 	region: { name: string; prob: number } | null;
@@ -67,7 +67,8 @@ export function decodeReading(
 		for (let r = 1; r < region.length; r++) if (region[r] > region[best]) best = r;
 		guess = { name: model.regions[best], prob: region[best] };
 	}
-	return { text, charProbs, minProb: charProbs.length ? Math.min(...charProbs) : 1, region: guess };
+	// An empty reading used to report 1 and looked certain (spike, photo …700): it is 0.
+	return { text, charProbs, minProb: charProbs.length ? Math.min(...charProbs) : 0, region: guess };
 }
 
 /**

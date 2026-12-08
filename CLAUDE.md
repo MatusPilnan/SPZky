@@ -68,6 +68,17 @@ Setup and scripts for humans: [README.md](README.md).
 - **OpenStreetMap:** address lookups (Nominatim) at most 1/s and saved on the sighting
   (`src/lib/geo/place.ts`); map tiles only shown, never precached. Tests must not hit
   these servers: smoke.mjs answers both hosts through CDP `Fetch`.
+- **Plate scanner** (docs/PLAN.md, "Scanner MVP"): model + WASM are never precached; they
+  download on first use into Cache Storage, and the worker gets the WASM as `wasmBinary`.
+  Keep `.onnx`/`.wasm` out of the precache. `scannerFiles` drops Vite's own copy of the
+  WASM (onnxruntime references it via `new URL(…, import.meta.url)`): check `build/` has
+  exactly one `.wasm` after touching it. A new onnxruntime-web version changes the file
+  name (`scanner/ort-<version>.wasm`), so users download it again. The camera needs a secure
+  context (not `http://<LAN IP>`). Smoke and e2e fake the camera with a canvas stream that
+  draws a plate inside the aim frame.
+- **Scanner statistics** are anonymous: never add the plate, region, location, a timestamp
+  finer than the day, or any ID to `ScanEvent` / `public.scan_events` (pgTAP guards the
+  table). Sent with the publishable key only, never the user's session.
 - TS narrows arrays through inferred type predicates (`arr.every(x => x === null)` makes
   `arr` a `null[]`). Use `some` or a separate variable.
 
@@ -202,9 +213,15 @@ src/lib/changelog.ts  CHANGELOG.md → changelog.json (built by vite.config.ts, 
 src/lib/i18n/         typed sk/en messages (messages.ts) + de (messages.de.ts, same keys), plural-aware
                       formatter, reactive locale with "System default" (locale.ts: systemLocale)
 src/lib/*.svelte.ts   prefs (localStorage), location tracker, toasts
-src/lib/scanner/      plate OCR spike (phase 11): models, ocr.ts (pure: input/decode/vote), runtime.ts
-                      (onnxruntime-web; import only behind import.meta.env.DEV); page /lab/scanner,
-                      models from npm run lab:models into .ocr-models/, served by labFiles in vite.config.ts
+src/lib/scanner/      plate scanner (phase 11): models (SCANNER_MODEL_ID), ocr.ts (pure: decode/vote),
+                      live.ts (pure: lock rule, aim frame → video crop, country guess), ocr.worker.ts +
+                      engine.ts (OCR off the main thread), assets.ts (download on first use, Cache
+                      Storage), telemetry.ts (pure: anonymous events, queue) + report.ts (send);
+                      UI: components/PlateScanner.svelte, opened from the Add screen.
+                      Spike: runtime.ts + page /lab/scanner (dev only, models from npm run lab:models)
+models/               the pinned OCR model + its config, models.json (hash, upstream state); served by
+                      scannerFiles in vite.config.ts. Never swap the file by hand: npm run model:update
+                      (models/README.md); model:check / model-check.yml watch upstream
 src/lib/components/   PlateInput, PlateBadge, RegionGrid (filterable), CollectionTile (Home donut tile),
                       ContinentMaps (Home carousel of continent maps), NationwidePicker, TypeChip,
                       SightingList, ProgressBar, RegionMap, Switch, CollectionSwitch, Toasts,
@@ -215,10 +232,11 @@ src/routes/           home (overview), country (?id=), add (plate + quick), hist
                       sighting (edit, ?id=), settings
 supabase/             config.toml, migrations/, templates/, tests/database/ (pgTAP)
 scripts/              check-node.cjs, smoke.mjs, sync-e2e.mjs, release-notes.mjs (+ test),
+                      ocr-model-lib.mjs + check-ocr-models.mjs + update-ocr-model.mjs (+ ocr-model.test.mjs),
                       build-borders.mjs (regenerates src/lib/geo/borders.ts),
                       build-maps.mjs (regenerates src/lib/geo/maps/*; keep attribution/licence),
                       import-si-areas.mjs → data/si-municipality-areas.json (SI map grouping),
                       countries.mjs (supported countries in Natural Earth, shared by
                       build-borders.mjs and build-continents.mjs → geo/maps/continents.ts)
-.github/workflows/    ci.yml, release.yml
+.github/workflows/    ci.yml, release.yml, model-check.yml (weekly OCR model upstream check → issue)
 ```

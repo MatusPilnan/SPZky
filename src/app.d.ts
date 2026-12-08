@@ -7,6 +7,8 @@ declare global {
 	/** Supabase project URL and publishable key, set at build time (empty = sync off). */
 	const __SUPABASE_URL__: string;
 	const __SUPABASE_KEY__: string;
+	/** Plate scanner files, downloaded on first use (vite.config.ts, `scannerFiles`). */
+	const __SCANNER_FILES__: { path: string; bytes: number }[];
 
 	namespace App {
 		// interface Error {}

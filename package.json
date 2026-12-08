@@ -22,6 +22,8 @@
 		"smoke": "vite build && node scripts/smoke.mjs",
 		"icons": "pwa-assets-generator",
 		"lab:models": "node scripts/fetch-ocr-models.mjs",
+		"model:check": "node scripts/check-ocr-models.mjs",
+		"model:update": "node scripts/update-ocr-model.mjs",
 		"db:start": "supabase start -x storage-api,realtime,edge-runtime,logflare,vector,imgproxy,supavisor,studio,postgres-meta",
 		"db:stop": "supabase stop",
 		"db:reset": "supabase db reset",
@@ -44,7 +46,6 @@
 		"fake-indexeddb": "^6.2.8",
 		"magicast": "^0.5.5",
 		"mapshaper": "^0.7.101",
-		"onnxruntime-web": "^1.31.1",
 		"puppeteer-core": "^24.43.1",
 		"supabase": "^3.1.0",
 		"svelte": "^5.57.3",
@@ -61,7 +62,8 @@
 	"dependencies": {
 		"@supabase/supabase-js": "^2.119.0",
 		"dexie": "^4.4.7",
-		"leaflet": "^1.9.4"
+		"leaflet": "^1.9.4",
+		"onnxruntime-web": "^1.31.1"
 	},
 	"imports": {
 		"#lib/*": "./src/lib/*"
