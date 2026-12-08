@@ -3,6 +3,12 @@
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org/);
 entries are generated from [Conventional Commits](https://www.conventionalcommits.org/) by `npm run release`.
 
+## [0.16.1](https://github.com/MatusPilnan/SPZky/compare/v0.16.0...v0.16.1) - 2026-12-08
+
+### Bug fixes
+
+- **scanner:** show the flash button and centre the scanner icon ([ffbe3e2](https://github.com/MatusPilnan/SPZky/commit/ffbe3e2682fe584a8aac26d48428d6879f5f1ae4))
+
 ## [0.16.0](https://github.com/MatusPilnan/SPZky/compare/v0.15.1...v0.16.0) - 2026-12-08
 
 ### Features
