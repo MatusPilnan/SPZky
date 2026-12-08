@@ -106,6 +106,9 @@
 			await tick();
 			video!.srcObject = s;
 			await video!.play();
+			// Android Chrome reports zoom and torch only once frames flow: ask again.
+			setupControls();
+			setTimeout(() => !closed && setupControls(), 1000);
 			openedAt = performance.now();
 			armHint();
 			void loop();
@@ -126,15 +129,16 @@
 		stopStream();
 	}
 
-	type ZoomCaps = { zoom?: { min: number; max: number; step: number }; torch?: boolean };
+	type ZoomCaps = { zoom?: { min: number; max: number; step: number }; torch?: boolean | boolean[] };
 	function setupControls() {
 		const caps = (track?.getCapabilities?.() ?? {}) as ZoomCaps;
-		if (caps.zoom && caps.zoom.max > caps.zoom.min) {
+		if (!hardwareZoom && caps.zoom && caps.zoom.max > caps.zoom.min) {
 			hardwareZoom = true;
 			zoomRange = { min: caps.zoom.min, max: Math.min(caps.zoom.max, 10), step: caps.zoom.step || 0.1 };
 			zoom = (track?.getSettings() as { zoom?: number }).zoom ?? caps.zoom.min;
 		}
-		torchAvailable = caps.torch === true;
+		// A boolean per the spec; some browsers list the supported values instead.
+		torchAvailable ||= caps.torch === true || (Array.isArray(caps.torch) && caps.torch.includes(true));
 	}
 
 	function applyZoom() {

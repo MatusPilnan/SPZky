@@ -489,7 +489,10 @@
 	}
 	.scan {
 		flex: none;
+		display: grid;
+		place-items: center;
 		width: 4.2rem;
+		padding: 0;
 		border: 3px solid #111;
 		border-radius: 10px;
 		background: var(--surface);
@@ -497,6 +500,7 @@
 		cursor: pointer;
 	}
 	.scan svg {
+		display: block;
 		width: 2rem;
 		height: 2rem;
 		fill: none;
