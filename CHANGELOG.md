@@ -3,6 +3,17 @@
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org/);
 entries are generated from [Conventional Commits](https://www.conventionalcommits.org/) by `npm run release`.
 
+## [0.16.0](https://github.com/MatusPilnan/SPZky/compare/v0.15.1...v0.16.0) - 2026-12-08
+
+### Features
+
+- **scanner:** scan plates with the camera, with anonymous accuracy statistics ([0c2afa2](https://github.com/MatusPilnan/SPZky/commit/0c2afa2b728a4b8ca26969d8c3cf2068c71dc8c5))
+- **scanner:** on-device plate OCR spike at /lab/scanner (dev only) ([c1c4878](https://github.com/MatusPilnan/SPZky/commit/c1c4878ed902ac1ada25bf815f06d33f8c0343b6))
+
+### Other changes
+
+- **lab:** easier testing on the scanner lab page ([90e4bec](https://github.com/MatusPilnan/SPZky/commit/90e4beca7a1f765c92753845e9ab676d1e58c923))
+
 ## [0.15.1](https://github.com/MatusPilnan/SPZky/compare/v0.15.0...v0.15.1) - 2026-11-28
 
 ### Bug fixes
